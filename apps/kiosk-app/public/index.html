@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kumari Kavalan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f0f0f0;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .feature-buttons {
+      display: flex;
+      justify-content: space-around;
+      margin: 40px 0;
+    }
+    .feature-btn {
+      padding: 15px 30px;
+      font-size: 18px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Kumari Kavalan</h1>
+      <p>Police Assistance Kiosk</p>
+    </header>
+    
+    <main>
+      <div class="feature-buttons">
+        <button id="complaintBtn" class="feature-btn">File a Complaint</button>
+        <button id="emergencyBtn" class="feature-btn">Emergency Call</button>
+        <button id="translationBtn" class="feature-btn">Translation Service</button>
+        <button id="guidanceBtn" class="feature-btn">Area Guidance</button>
+      </div>
+      
+      <div id="feature-content"></div>
+    </main>
+    
+    <footer>
+      <p>© 2025 Kumari Kavalan</p>
+    </footer>
+  </div>
+  
+  <script src="../src/renderer.js"></script>
+</body>
+</html>

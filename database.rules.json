@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "complaints": {
+      ".read": "auth != null",
+      ".write": true
+    },
+    "calls": {
+      ".read": "auth != null",
+      ".write": true
+    },
+    "reports": {
+      ".read": "auth != null",
+      ".write": true
+    }
+  }
+}

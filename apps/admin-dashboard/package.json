@@ -1,0 +1,14 @@
+{
+  "name": "kumari-kavalan-admin",
+  "version": "1.0.0",
+  "description": "Kumari Kavalan Police Admin Dashboard",
+  "scripts": {
+    "start": "firebase serve --only hosting",
+    "build": "echo 'No build step required'"
+  },
+  "author": "Irfan",
+  "license": "ISC",
+  "dependencies": {
+    "firebase": "^9.15.0"
+  }
+}

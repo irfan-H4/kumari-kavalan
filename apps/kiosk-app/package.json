@@ -1,0 +1,20 @@
+{
+  "name": "kumari-kavalan-kiosk",
+  "version": "1.0.0",
+  "description": "Kumari Kavalan Kiosk Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "author": "Irfan",
+  "license": "ISC",
+  "dependencies": {
+    "electron": "^22.0.0",
+    "firebase": "^9.15.0",
+    "axios": "^1.2.1"
+  },
+  "devDependencies": {
+    "electron-builder": "^23.6.0"
+  }
+}

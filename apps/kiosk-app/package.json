@@ -10,11 +10,13 @@
   "author": "Irfan",
   "license": "ISC",
   "dependencies": {
-    "electron": "^22.0.0",
-    "firebase": "^9.15.0",
-    "axios": "^1.2.1"
+    "axios": "^1.2.1",
+    "electron-store": "^10.1.0",
+    "firebase": "^12.2.1"
   },
   "devDependencies": {
-    "electron-builder": "^23.6.0"
-  }
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "keywords": []
 }

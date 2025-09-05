@@ -334,4 +334,8 @@ Before deploying to production:
 
 - Electron Documentation: [electronjs.org](https://www.electronjs.org/docs)
 - Firebase Documentation: [firebase.google.com/docs](https://firebase.google.com/docs)
-- Project Wiki: [Internal link to project wiki]
+
+## Documentation
+
+- [project-description[project-details.txt](https://github.com/user-attachments/files/22166573/project-details.txt)
+](docs/setup.md)

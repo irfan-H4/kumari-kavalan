@@ -1,72 +1,1362 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kumari Kavalan</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
-      background-color: #f0f0f0;
-    }
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      background: white;
-      padding: 20px;
-      border-radius: 5px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    header {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-    .feature-buttons {
-      display: flex;
-      justify-content: space-around;
-      margin: 40px 0;
-    }
-    .feature-btn {
-      padding: 15px 30px;
-      font-size: 18px;
-      background-color: #4CAF50;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    footer {
-      text-align: center;
-      margin-top: 40px;
-      color: #666;
-    }
-  </style>
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Police Kiosk - Single Page Application</title>
+    <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/7.14.0/firebase-database.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Kumari Kavalan</h1>
-      <p>Police Assistance Kiosk</p>
-    </header>
-    
-    <main>
-      <div class="feature-buttons">
-        <button id="complaintBtn" class="feature-btn">File a Complaint</button>
-        <button id="emergencyBtn" class="feature-btn">Emergency Call</button>
-        <button id="translationBtn" class="feature-btn">Translation Service</button>
-        <button id="guidanceBtn" class="feature-btn">Area Guidance</button>
-      </div>
-      
-      <div id="feature-content"></div>
-    </main>
-    
-    <footer>
-      <p>© 2025 Kumari Kavalan</p>
-    </footer>
-  </div>
-  
-  <script src="../src/renderer.js"></script>
-</body>
+    <div id="app">
+      <!-- ===== Home (Language selection) ===== -->
+      <section id="view-home" class="view active" aria-hidden="false">
+        <div class="main-container">
+          <div class="title" id="home-title">PLEASE SELECT THE LANGUAGE</div>
+          <div class="language-section">
+            <div class="left-buttons">
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('tamil')"
+              >
+                தமிழ்
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('english')"
+              >
+                English
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('malayalam')"
+              >
+                മലയാളം
+              </button>
+            </div>
+            <div class="police-icon">
+              <img src="Police.png" alt="Police Emblem" />
+            </div>
+            <div class="right-buttons">
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('kannada')"
+              >
+                ಕನ್ನಡ
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('telugu')"
+              >
+                తెలుగు
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('hindi')"
+              >
+                हिंदी
+              </button>
+            </div>
+          </div>
+          <button
+            class="btn translator-btn"
+            id="home-translator-btn"
+            onclick="App.actions.openTranslator()"
+          >
+            translator
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== English Dashboard ===== -->
+      <section id="view-english" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="en-title">Dashboard</div>
+          <button class="btn back-btn" onclick="App.actions.backToHome()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              ← Home
+            </button>
+          </div>
+          <div class="dashboard-container">
+            <div class="services-grid">
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('missing')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="file"></span>
+                </div>
+                <div class="service-text" id="svc-missing-text">
+                  Missing Complaints
+                </div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('talk')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="phone"></span>
+                </div>
+                <div class="service-text" id="svc-talk-text">One Time Talk</div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('civilian')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="person"></span>
+                </div>
+                <div class="service-text" id="svc-civilian-text">
+                  Good Civilian
+                </div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('tourism')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="map"></span>
+                </div>
+                <div class="service-text" id="svc-tourism-text">
+                  Tourism Guide
+                </div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('kumari')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="shield"></span>
+                </div>
+                <div class="service-text" id="svc-kumari-text">
+                  Kumari Police
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="status-message" id="en-status"></div>
+      </section>
+
+      <!-- ===== Missing Complaints ===== -->
+      <section id="view-missing" class="view form-screen" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="missing-title">Complaint Form</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button
+              class="btn ctrl-btn"
+              onclick="App.actions.backToDashboard()"
+            >
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="form-container">
+            <div class="form-content">
+              <form id="mc-form" onsubmit="return App.missing.submit(event)">
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="mc-username-label"
+                    for="mc-username"
+                    >UserName:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="mc-username"
+                      class="form-input"
+                      placeholder="enter your name"
+                      autocomplete="name"
+                      aria-required="true"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.missing.voice('mc-username', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" id="mc-mobile-label" for="mc-mobile"
+                    >Mobile no:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="tel"
+                      id="mc-mobile"
+                      class="form-input"
+                      placeholder="enter your 10-digit mobile number"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      maxlength="10"
+                      autocomplete="tel"
+                      aria-required="true"
+                      title="Enter a 10-digit mobile number"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.missing.voice('mc-mobile', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="mc-address-label"
+                    for="mc-address"
+                    >Address:</label
+                  >
+                  <div class="input-container">
+                    <textarea
+                      id="mc-address"
+                      class="form-input form-textarea"
+                      placeholder="enter your residential address"
+                      aria-required="true"
+                      required
+                    ></textarea>
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.missing.voice('mc-address', this)"
+                    ></button>
+                  </div>
+                </div>
+
+                <div class="missing-object-group">
+                  <label class="form-label" id="mc-missingObject-label"
+                    >Missing object:</label
+                  >
+                  <div class="object-buttons" id="mc-objects">
+                    <button
+                      type="button"
+                      class="object-btn"
+                      data-object="bag"
+                      onclick="App.missing.selectObject(event,'bag')"
+                    >
+                      <div class="object-icon">👜</div>
+                      <div class="object-text">Bag</div>
+                    </button>
+                    <button
+                      type="button"
+                      class="object-btn"
+                      data-object="wallet"
+                      onclick="App.missing.selectObject(event,'wallet')"
+                    >
+                      <div class="object-icon">💳</div>
+                      <div class="object-text">Wallet</div>
+                    </button>
+                    <button
+                      type="button"
+                      class="object-btn"
+                      data-object="phone"
+                      onclick="App.missing.selectObject(event,'phone')"
+                    >
+                      <div class="object-icon">📱</div>
+                      <div class="object-text">Phone</div>
+                    </button>
+                    <button
+                      type="button"
+                      class="object-btn"
+                      data-object="others"
+                      onclick="App.missing.selectObject(event,'others')"
+                    >
+                      <div class="object-icon">📦</div>
+                      <div class="object-text">Others</div>
+                    </button>
+                  </div>
+                  <div
+                    id="mc-objects-error"
+                    class="field-error"
+                    style="display: none"
+                  ></div>
+                  <input type="hidden" id="mc-missingObject" required />
+                </div>
+
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="mc-details-label"
+                    for="mc-details"
+                    >Details:</label
+                  >
+                  <div class="input-container">
+                    <textarea
+                      id="mc-details"
+                      class="form-input form-textarea"
+                      placeholder="Please provide detailed information about the missing item..."
+                      aria-required="true"
+                      required
+                    ></textarea>
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.missing.voice('mc-details', this)"
+                    ></button>
+                  </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="mc-submit">
+                  Send
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="success-message" id="mc-success">
+          Complaint submitted successfully!
+        </div>
+      </section>
+
+      <!-- ===== One Time Talk ===== -->
+      <section id="view-talk" class="view form-screen" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="talk-title">One Time Talk</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button
+              class="btn ctrl-btn"
+              onclick="App.actions.backToDashboard()"
+            >
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="form-container">
+            <div class="form-content">
+              <form id="ot-form" onsubmit="return App.talk.submit(event)">
+                <div class="form-group">
+                  <label class="form-label" for="ot-username">UserName:</label>
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="ot-username"
+                      class="form-input"
+                      placeholder="enter your name"
+                      autocomplete="name"
+                      aria-required="true"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.talk.voice('ot-username', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ot-mobile">Mobile no:</label>
+                  <div class="input-container">
+                    <input
+                      type="tel"
+                      id="ot-mobile"
+                      class="form-input"
+                      placeholder="enter your 10-digit mobile number"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      maxlength="10"
+                      autocomplete="tel"
+                      aria-required="true"
+                      title="Enter a 10-digit mobile number"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.talk.voice('ot-mobile', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ot-address">Address:</label>
+                  <div class="input-container">
+                    <textarea
+                      id="ot-address"
+                      class="form-input form-textarea"
+                      placeholder="enter your residential address"
+                      aria-required="true"
+                      required
+                    ></textarea>
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.talk.voice('ot-address', this)"
+                    ></button>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="upload-section">
+                    <label class="form-label" id="ot-upload-label"
+                      >Upload picture:</label
+                    >
+                    <div
+                      class="upload-btn"
+                      onclick="document.getElementById('ot-file').click()"
+                    >
+                      <div class="upload-icon">
+                        <span
+                          class="icon-mask"
+                          data-icon="camera"
+                          style="
+                            display: inline-block;
+                            width: 28px;
+                            height: 28px;
+                            background: var(--text2);
+                          "
+                        ></span>
+                      </div>
+                      <div class="upload-text" id="ot-uploadText">
+                        click here to upload
+                      </div>
+                      <input
+                        type="file"
+                        id="ot-file"
+                        class="file-input"
+                        accept="image/*"
+                        onchange="App.talk.handleFile(event)"
+                      />
+                    </div>
+                    <img id="ot-preview" class="image-preview" alt="Preview" />
+                    <div id="ot-fileName" class="file-name"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label
+                      class="form-label"
+                      id="ot-outgoing-label"
+                      for="ot-outgoing"
+                      >Outgoing number:</label
+                    >
+                    <div class="input-container">
+                      <input
+                        type="tel"
+                        id="ot-outgoing"
+                        class="form-input"
+                        placeholder="enter the 10-digit outgoing number"
+                        inputmode="numeric"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        autocomplete="tel"
+                        aria-required="true"
+                        title="Enter a 10-digit outgoing number"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="voice-btn"
+                        onclick="App.talk.voice('ot-outgoing', this)"
+                      ></button>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="request-btn" id="ot-submit">
+                  request call
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="success-message" id="ot-success">
+          Call request submitted successfully!<br />You will receive a call
+          shortly.
+        </div>
+      </section>
+
+      <!-- ===== Good Civilian ===== -->
+      <section id="view-civilian" class="view form-screen" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="civilian-title">Good Civilian</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button
+              class="btn ctrl-btn"
+              onclick="App.actions.backToDashboard()"
+            >
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="form-container">
+            <div class="form-content">
+              <form id="gc-form" onsubmit="return App.civilian.submit(event)">
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-username-label"
+                    for="gc-username"
+                    >UserName:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="gc-username"
+                      class="form-input"
+                      placeholder="enter your name"
+                      autocomplete="name"
+                      aria-required="true"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.civilian.voice('gc-username', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" id="gc-mobile-label" for="gc-mobile"
+                    >Mobile no:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="tel"
+                      id="gc-mobile"
+                      class="form-input"
+                      placeholder="enter your 10-digit mobile number"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      maxlength="10"
+                      autocomplete="tel"
+                      aria-required="true"
+                      title="Enter a 10-digit mobile number"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.civilian.voice('gc-mobile', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-crimeName-label"
+                    for="gc-crimeName"
+                    >Crime name:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="gc-crimeName"
+                      class="form-input"
+                      placeholder="enter the name of the crime"
+                      aria-required="true"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.civilian.voice('gc-crimeName', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-crimeExplanation-label"
+                    for="gc-crimeExplanation"
+                    >Explain the crime committed by person:
+                    <span
+                      class="info-icon"
+                      title="Provide detailed information about what you witnessed"
+                      >i</span
+                    >
+                  </label>
+                  <div class="input-container">
+                    <textarea
+                      id="gc-crimeExplanation"
+                      class="form-input form-textarea"
+                      placeholder="provide the details (via words or voice)"
+                      aria-required="true"
+                      required
+                    ></textarea>
+                    <button
+                      type="button"
+                      class="voice-btn"
+                      onclick="App.civilian.voice('gc-crimeExplanation', this)"
+                    ></button>
+                  </div>
+                </div>
+                <div class="upload-section">
+                  <label class="form-label" id="gc-upload-label"
+                    >Upload picture:</label
+                  >
+                  <div
+                    class="upload-btn"
+                    onclick="document.getElementById('gc-file').click()"
+                  >
+                    <div class="upload-icon">
+                      <span
+                        class="icon-mask"
+                        data-icon="camera"
+                        style="
+                          display: inline-block;
+                          width: 28px;
+                          height: 28px;
+                          background: var(--text2);
+                        "
+                      ></span>
+                    </div>
+                    <div class="upload-text" id="gc-uploadText">
+                      click here to upload<br /><small
+                        >upload any photo of suspect or related evidence or
+                        screenshot</small
+                      >
+                    </div>
+                    <input
+                      type="file"
+                      id="gc-file"
+                      class="file-input"
+                      accept="image/*"
+                      onchange="App.civilian.handleFile(event)"
+                    />
+                  </div>
+                  <img id="gc-preview" class="image-preview" alt="Preview" />
+                  <div id="gc-fileName" class="file-name"></div>
+                </div>
+                <button type="submit" class="submit-btn" id="gc-submit">
+                  submit
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="success-message" id="gc-success">
+          Thank you for being a good civilian!<br />Your report has been
+          submitted successfully.<br />Police will investigate the matter.
+        </div>
+      </section>
+
+      <!-- ===== Tourism (Sutrula Thunavan) ===== -->
+      <section id="view-tourism" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="tourism-title">Tourism Guide</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button
+              class="btn ctrl-btn"
+              onclick="App.actions.backToDashboard()"
+            >
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="gallery-container">
+            <div class="gallery-content">
+              <div class="info-text" id="tour-info-text">
+                Welcome to Kanyakumari Tourist Guide - Explore the beautiful
+                attractions
+              </div>
+              <div class="gallery-grid" id="tour-gallery">
+                <div class="gallery-item" onclick="App.show('tourist-place-1')">
+                  <img
+                    class="gallery-image"
+                    src="pexels-asadphoto-1450340.jpg"
+                    alt="Vivekananda Rock Memorial"
+                  />
+                  <div class="gallery-overlay" data-i18n="place1Title">
+                    Vivekananda Rock Memorial
+                  </div>
+                </div>
+                <div class="gallery-item" onclick="App.show('tourist-place-2')">
+                  <img
+                    class="gallery-image"
+                    src="pexels-kichu98-26707748.jpg"
+                    alt="Thiruvalluvar Statue"
+                  />
+                  <div class="gallery-overlay" data-i18n="place2Title">
+                    Thiruvalluvar Statue
+                  </div>
+                </div>
+                <div class="gallery-item" onclick="App.show('tourist-place-3')">
+                  <img
+                    class="gallery-image"
+                    src="pexels-pixabay-237272.jpg"
+                    alt="Kanyakumari Beach"
+                  />
+                  <div class="gallery-overlay" data-i18n="place3Title">
+                    Kanyakumari Beach
+                  </div>
+                </div>
+                <div class="gallery-item" onclick="App.show('tourist-place-4')">
+                  <img
+                    class="gallery-image"
+                    src="pexels-sebastian-189349.jpg"
+                    alt="Kanyakumari Temple"
+                  />
+                  <div class="gallery-overlay" data-i18n="place4Title">
+                    Kanyakumari Temple
+                  </div>
+                </div>
+                <div class="gallery-item" onclick="App.show('tourist-place-5')">
+                  <img
+                    class="gallery-image"
+                    src="pexels-freestockpro-1004584.jpg"
+                    alt="Gandhi Memorial"
+                  />
+                  <div class="gallery-overlay" data-i18n="place5Title">
+                    Gandhi Memorial
+                  </div>
+                </div>
+                <div class="gallery-item" onclick="App.show('tourist-place-6')">
+                  <img
+                    class="gallery-image"
+                    src="pexels-aravind-p-s-1808524778-32906720.jpg"
+                    alt="Sunset Point"
+                  />
+                  <div class="gallery-overlay" data-i18n="place6Title">
+                    Sunset Point
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 1 ===== -->
+      <section
+        id="tourist-place-1"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-asadphoto-1450340.jpg')"
+      >
+        <div class="header">
+          <div class="title" data-i18n="place1Title">
+            Vivekananda Rock Memorial
+          </div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="place-card">
+            <div class="place-left">
+              <iframe
+                class="place-map"
+                src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15800.687196934676!2d77.54212401515532!3d8.083955215214315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ed29495d24c1%3A0x7999eb8488b3a3c0!2sVivekananda%20Rock%20Memorial%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.077901899999999!2d77.55567169999999!5e0!3m2!1sen!2sin!4v1757294588648!5m2!1sen!2sin"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="place-right">
+              <div class="place-title" data-i18n="place1Title">
+                Vivekananda Rock Memorial
+              </div>
+              <div class="place-info">
+                <div class="info-row">
+                  <strong data-i18n="from">From</strong>:
+                  <small>Kanyakumari Beach, Kanniyakumari</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="to">To</strong>:
+                  <small>Vivekananda Rock Memorial, Kanniyakumari</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="distance">Distance</strong>:
+                  <small
+                    >6 min (1.2 km) via Kanyakumari Beach Rd — Best route</small
+                  >
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="speciality">Speciality</strong>:
+                  <small
+                    >Random place info text. You can edit this later.</small
+                  >
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="openTime">Open Time</strong>:
+                  <small>6:00 AM</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="closeTime">Close Time</strong>:
+                  <small>6:00 PM</small>
+                </div>
+              </div>
+              <div class="qr-box">
+                <div><strong data-i18n="scanQr">Scan this QR</strong></div>
+                <img
+                  alt="Open in Maps QR"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FejxTrrFYCso6tin9A"
+                />
+                <a
+                  href="https://maps.app.goo.gl/ejxTrrFYCso6tin9A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-i18n="openInMaps"
+                  >Open in Google Maps</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 2 ===== -->
+      <section
+        id="tourist-place-2"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-kichu98-26707748.jpg')"
+      >
+        <div class="header">
+          <div class="title" data-i18n="place2Title">Thiruvalluvar Statue</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="place-card">
+            <div class="place-left">
+              <iframe
+                class="place-map"
+                src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15800.687196934676!2d77.54212401515532!3d8.083955215214315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ed29495d24c1%3A0x7999eb8488b3a3c0!2sVivekananda%20Rock%20Memorial%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.077901899999999!2d77.55567169999999!5e0!3m2!1sen!2sin!4v1757294588648!5m2!1sen!2sin"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="place-right">
+              <div class="place-title" data-i18n="place2Title">
+                Thiruvalluvar Statue
+              </div>
+              <div class="place-info">
+                <div class="info-row">
+                  <strong data-i18n="from">From</strong>:
+                  <small>Start point</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="to">To</strong>:
+                  <small>Thiruvalluvar Statue</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="distance">Distance</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="speciality">Speciality</strong>:
+                  <small>Random text — edit later.</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="openTime">Open Time</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="closeTime">Close Time</strong>:
+                  <small>—</small>
+                </div>
+              </div>
+              <div class="qr-box">
+                <div><strong data-i18n="scanQr">Scan this QR</strong></div>
+                <img
+                  alt="Open in Maps QR"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FejxTrrFYCso6tin9A"
+                />
+                <a
+                  data-i18n="openInMaps"
+                  href="https://maps.app.goo.gl/ejxTrrFYCso6tin9A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open in Google Maps</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 3 ===== -->
+      <section
+        id="tourist-place-3"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title" data-i18n="place3Title">Kanyakumari Beach</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="place-card">
+            <div class="place-left">
+              <iframe
+                class="place-map"
+                src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15800.687196934676!2d77.54212401515532!3d8.083955215214315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ed29495d24c1%3A0x7999eb8488b3a3c0!2sVivekananda%20Rock%20Memorial%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.077901899999999!2d77.55567169999999!5e0!3m2!1sen!2sin!4v1757294588648!5m2!1sen!2sin"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="place-right">
+              <div class="place-title" data-i18n="place3Title">
+                Kanyakumari Beach
+              </div>
+              <div class="place-info">
+                <div class="info-row">
+                  <strong data-i18n="from">From</strong>:
+                  <small>Start point</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="to">To</strong>:
+                  <small>Kanyakumari Beach</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="distance">Distance</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="speciality">Speciality</strong>:
+                  <small>Random text — edit later.</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="openTime">Open Time</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="closeTime">Close Time</strong>:
+                  <small>—</small>
+                </div>
+              </div>
+              <div class="qr-box">
+                <div><strong data-i18n="scanQr">Scan this QR</strong></div>
+                <img
+                  alt="Open in Maps QR"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FejxTrrFYCso6tin9A"
+                />
+                <a
+                  data-i18n="openInMaps"
+                  href="https://maps.app.goo.gl/ejxTrrFYCso6tin9A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open in Google Maps</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 4 ===== -->
+      <section
+        id="tourist-place-4"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-sebastian-189349.jpg')"
+      >
+        <div class="header">
+          <div class="title" data-i18n="place4Title">Kanyakumari Temple</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="place-card">
+            <div class="place-left">
+              <iframe
+                class="place-map"
+                src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15800.687196934676!2d77.54212401515532!3d8.083955215214315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ed29495d24c1%3A0x7999eb8488b3a3c0!2sVivekananda%20Rock%20Memorial%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.077901899999999!2d77.55567169999999!5e0!3m2!1sen!2sin!4v1757294588648!5m2!1sen!2sin"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="place-right">
+              <div class="place-title" data-i18n="place4Title">
+                Kanyakumari Temple
+              </div>
+              <div class="place-info">
+                <div class="info-row">
+                  <strong data-i18n="from">From</strong>:
+                  <small>Start point</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="to">To</strong>:
+                  <small>Kanyakumari Temple</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="distance">Distance</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="speciality">Speciality</strong>:
+                  <small>Random text — edit later.</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="openTime">Open Time</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="closeTime">Close Time</strong>:
+                  <small>—</small>
+                </div>
+              </div>
+              <div class="qr-box">
+                <div><strong data-i18n="scanQr">Scan this QR</strong></div>
+                <img
+                  alt="Open in Maps QR"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FejxTrrFYCso6tin9A"
+                />
+                <a
+                  data-i18n="openInMaps"
+                  href="https://maps.app.goo.gl/ejxTrrFYCso6tin9A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open in Google Maps</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 5 ===== -->
+      <section
+        id="tourist-place-5"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-freestockpro-1004584.jpg')"
+      >
+        <div class="header">
+          <div class="title" data-i18n="place5Title">Gandhi Memorial</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="place-card">
+            <div class="place-left">
+              <iframe
+                class="place-map"
+                src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15800.687196934676!2d77.54212401515532!3d8.083955215214315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ed29495d24c1%3A0x7999eb8488b3a3c0!2sVivekananda%20Rock%20Memorial%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.077901899999999!2d77.55567169999999!5e0!3m2!1sen!2sin!4v1757294588648!5m2!1sen!2sin"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="place-right">
+              <div class="place-title" data-i18n="place5Title">
+                Gandhi Memorial
+              </div>
+              <div class="place-info">
+                <div class="info-row">
+                  <strong data-i18n="from">From</strong>:
+                  <small>Start point</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="to">To</strong>:
+                  <small>Gandhi Memorial</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="distance">Distance</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="speciality">Speciality</strong>:
+                  <small>Random text — edit later.</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="openTime">Open Time</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="closeTime">Close Time</strong>:
+                  <small>—</small>
+                </div>
+              </div>
+              <div class="qr-box">
+                <div><strong data-i18n="scanQr">Scan this QR</strong></div>
+                <img
+                  alt="Open in Maps QR"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FejxTrrFYCso6tin9A"
+                />
+                <a
+                  data-i18n="openInMaps"
+                  href="https://maps.app.goo.gl/ejxTrrFYCso6tin9A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open in Google Maps</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 6 ===== -->
+      <section
+        id="tourist-place-6"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-aravind-p-s-1808524778-32906720.jpg')"
+      >
+        <div class="header">
+          <div class="title" data-i18n="place6Title">Sunset Point</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="place-card">
+            <div class="place-left">
+              <iframe
+                class="place-map"
+                src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15800.687196934676!2d77.54212401515532!3d8.083955215214315!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ed29495d24c1%3A0x7999eb8488b3a3c0!2sVivekananda%20Rock%20Memorial%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.077901899999999!2d77.55567169999999!5e0!3m2!1sen!2sin!4v1757294588648!5m2!1sen!2sin"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="place-right">
+              <div class="place-title" data-i18n="place6Title">
+                Sunset Point
+              </div>
+              <div class="place-info">
+                <div class="info-row">
+                  <strong data-i18n="from">From</strong>:
+                  <small>Start point</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="to">To</strong>:
+                  <small>Sunset Point</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="distance">Distance</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="speciality">Speciality</strong>:
+                  <small>Random text — edit later.</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="openTime">Open Time</strong>:
+                  <small>—</small>
+                </div>
+                <div class="info-row">
+                  <strong data-i18n="closeTime">Close Time</strong>:
+                  <small>—</small>
+                </div>
+              </div>
+              <div class="qr-box">
+                <div><strong data-i18n="scanQr">Scan this QR</strong></div>
+                <img
+                  alt="Open in Maps QR"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FejxTrrFYCso6tin9A"
+                />
+                <a
+                  data-i18n="openInMaps"
+                  href="https://maps.app.goo.gl/ejxTrrFYCso6tin9A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open in Google Maps</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Kumari Police ===== -->
+      <section id="view-kumari" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="kumari-page-title">About Kumari Police</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button
+              class="btn ctrl-btn"
+              onclick="App.actions.backToDashboard()"
+            >
+              ← Back
+            </button>
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              🏠 Home
+            </button>
+          </div>
+          <div class="info-container">
+            <div class="info-content">
+              <div class="profile-card">
+                <div class="profile-photo">
+                  <div class="photo-placeholder">Officer<br />Photo</div>
+                </div>
+                <div class="profile-info" id="kumari-profile-info">
+                  <div
+                    class="profile-title"
+                    id="kumari-title"
+                    title="Click to scroll to top"
+                  >
+                    DR. Stalin IAS
+                  </div>
+                  <div class="profile-description">
+                    <p>
+                      <span class="highlight">Dr. R. Stalin IPS</span>, the
+                      Superintendent of Police of Kanyakumari district, is a
+                      dynamic and committed officer from the
+                      <span class="highlight">2020 IPS batch</span>. Taking
+                      charge in January 2025, he took quickly assumed leadership
+                      with a vision to enhance community policing and strengthen
+                      public trust. Under his guidance, the district police
+                      introduced the
+                      <span class="highlight">Village Monitoring system</span>,
+                      assigning a constable to each village to engage directly
+                      with the public three times a week.
+                    </p>
+                    <p>
+                      He also launched
+                      <span class="highlight">THINK (Thani Kanoonikal)</span> -
+                      a platform for filing
+                      <span class="highlight">FIR and DGP petitions</span> and
+                      emerging follow-ups. His efforts committed to
+                      <span class="highlight">youth empowerment</span>, offering
+                      free IQ coaching and educational support through district
+                      welfare centers. Beyond law enforcement, Dr. Stalin
+                      champions
+                      <span class="highlight">traffic decongestion</span> and
+                      <span class="highlight">road safety measures</span>,
+                      improving working conditions for traffic personnel.
+                    </p>
+                    <p>
+                      Dr. R. Stalin stands out as a
+                      <span class="highlight"
+                        >compassionate and reform-driven officer making a strong
+                        impact</span
+                      >
+                      in Kanyakumari district.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Translator ===== -->
+      <section id="view-translator" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="translator-title">Translator</div>
+          <button class="btn back-btn" onclick="App.actions.backToHome()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="top-controls">
+            <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+              ← Home
+            </button>
+          </div>
+          <div class="mic-section">
+            <div class="mic-icon" id="tr-mic"></div>
+            <button
+              class="btn speak-btn"
+              id="tr-speak"
+              onclick="App.translator.toggle()"
+            >
+              Speak
+            </button>
+          </div>
+          <div class="text-section">
+            <div class="text-display" id="tr-text">
+              <div class="placeholder-text" id="tr-placeholder">
+                transcribing audio into text...
+              </div>
+            </div>
+            <div class="status" id="tr-status">Ready to listen</div>
+          </div>
+        </div>
+      </section>
+    </div>
+     </body>
+
 </html>

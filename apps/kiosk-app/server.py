@@ -16,11 +16,11 @@ cred_path = 'firebase-key.json'  # Put your service account key here
 if os.path.exists(cred_path):
     cred = credentials.Certificate(cred_path)
     firebase_admin.initialize_app(cred, {
-        'databaseURL': 'https://your-project-id.firebaseio.com'  # Replace with your URL
+        'databaseURL': 'missing-complaint.firebaseio.com'  # Replace with your URL
     })
 
 # Serve the Electron app files
-@app.route('/', defaults={'path': ''})
+@app.route('/', defaults={'path': 'kumari-kavalan-main\apps\kiosk-app\public\index.html'})
 @app.route('/<path:path>')
 def serve(path):
     if path == "" or not os.path.exists(os.path.join(app.static_folder, path)):

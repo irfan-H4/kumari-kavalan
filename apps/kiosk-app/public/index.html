@@ -1,0 +1,3080 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Police Kiosk - Single Page Application</title>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+    
+    <!-- ✅ SECURE: Load Firebase config from main process via IPC -->
+    <script src="secure-firebase-init.js" defer></script>
+    
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Emergency Caller - MSG91 Voice API Integration -->
+    <script src="emergency-caller.js" defer></script>
+    
+    <script src="script.js" defer></script>
+    <script src="osk.js" defer></script>
+    <script src="intro.js" defer></script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- ===== Intro Splash (Police Publicity) ===== -->
+      <section id="view-intro" class="view intro-view active" aria-hidden="false" role="dialog" aria-label="AI Kumari Kavalan Introduction">
+        <div class="intro-wrapper" data-dismiss-intro>
+          <div class="intro-content">
+            <!-- Left: Text Content -->
+            <div class="intro-left">
+              <div class="intro-badge" data-dismiss-intro>
+                <span class="badge-icon"></span>
+                <span class="badge-text">Powered by AI</span>
+              </div>
+              
+              <h1 class="intro-heading" data-dismiss-intro>
+                AI Kumari<br/>Kavalan
+              </h1>
+              
+              <p class="intro-subtitle" data-dismiss-intro>Virtual Police</p>
+              
+              <p class="intro-text" data-dismiss-intro>
+                Welcome to the future of public safety. Our AI-powered kiosk provides 24/7 assistance for citizen services, emergency reporting, and tourist information.
+              </p>
+              
+              <div class="intro-officer" data-dismiss-intro>
+                <div class="officer-icon">
+                  <img src="KKLOGO.png" alt="Kanyakumari Police Logo" />
+                </div>
+                <div class="officer-info">
+                  <div class="officer-title">Dr R. Stalin IPS</div>
+                  <div class="officer-role">Superintendent of Police</div>
+                  <div class="officer-location">Kanyakumari District</div>
+                </div>
+              </div>
+              
+              <div class="intro-features" data-dismiss-intro>
+                <div class="feature-tag">24/7 Citizen Services</div>
+                <div class="feature-tag">Emergency Assistance</div>
+                <div class="feature-tag">Tourist Information</div>
+              </div>
+              
+              <button class="intro-button" data-dismiss-intro>
+                <span>Tap to Continue</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Right: Ultra Hero Image -->
+            <div class="intro-right" data-dismiss-intro>
+              <div class="image-showcase" data-dismiss-intro>
+                <div class="showcase-image-hero" data-dismiss-intro>
+                  <img src="./middle.jpeg" alt="Dr R. Stalin IPS - Superintendent of Police" />
+                  <div class="hero-glow"></div>
+                  <div class="hero-particles">
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Home (Language selection) ===== -->
+
+      <section id="view-home" class="view active" aria-hidden="false">
+        <div class="home-container">
+          <div class="home-header" aria-label="Kumari Kavalan header">
+            <div class="home-logo" aria-hidden="true">
+              <img src="KKLOGO.png" alt="Tamil Nadu Police" />
+            </div>
+            <div class="home-brand" id="home-brand">Kumari Kavalan</div>
+            <div class="home-tagline" id="home-tagline">
+              Official Citizen Service • Kanyakumari District Police
+            </div>
+            <div class="title" id="home-title">Please select your language</div>
+          </div>
+          <div class="language-section">
+            <div class="left-buttons">
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('tamil')"
+              >
+                தமிழ்
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('english')"
+                style="font-weight: 550"
+              >
+                English
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('malayalam')"
+              >
+                മലയാളം
+              </button>
+            </div>
+            <div class="right-buttons">
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('kannada')"
+              >
+                ಕನ್ನಡ
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('telugu')"
+              >
+                తెలుగు
+              </button>
+              <button
+                class="btn language-btn"
+                onclick="App.actions.selectLanguage('hindi')"
+              >
+                हिंदी
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="chatbot-container" onclick="App.actions.openChatbot()">
+          <div class="chatbot-slogan">Here to Help You.</div>
+          <div class="chatbot-btn">
+            <img src="ai_bot_logo.jpg" alt="AI Assistant" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 7 ===== -->
+      <section
+        id="tourist-place-7"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Lemur Beach</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d126391.59181433058!2d77.36985180232944!3d8.128211570821543!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04fbddf2062a91%3A0x7aea595c915c2e4a!2sLemur%20Beach%2C%20Ganapathipuram%2C%20Nagercoil%2C%20Tamil%20Nadu%20629502!3m2!1d8.1231692!2d77.3504128!5e0!3m2!1sen!2sin!4v1763300371070!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Lemur Beach</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Lemur Beach, Ganapathipuram, Nagercoil</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FNGa5VswuPQXTLKut8"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/NGa5VswuPQXTLKut8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 8 ===== -->
+      <section
+        id="tourist-place-8"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Chothavilai Beach</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d63198.36672401315!2d77.46359332342944!3d8.11187579709096!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ee12e0d389eb%3A0xaf94b0b2f33af1b9!2sChothavilai%20Beach%2C%20Tamil%20Nadu!3m2!1d8.0932684!2d77.4553176!5e0!3m2!1sen!2sin!4v1763300727205!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Chothavilai Beach</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Chothavilai Beach, Tamil Nadu</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FN9CKKrKX6uMaRRMn6"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/N9CKKrKX6uMaRRMn6"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 9 ===== -->
+      <section
+        id="tourist-place-9"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Vattakottai Fort</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d1974.880274446838!2d77.56232394539454!3d8.125844228224691!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b048d525ee0e41d%3A0xde89971aceecd39d!2sVattakottai%20Fort%2C%201%7C60%2C%20Vattakkottai%2C%20Tamil%20Nadu!3m2!1d8.125812999999999!2d77.564874!5e0!3m2!1sen!2sin!4v1763300935142!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Vattakottai Fort</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Vattakottai Fort, Vattakkottai</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2F8yefv7kdy1amFH3eA"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/8yefv7kdy1amFH3eA"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 10 ===== -->
+      <section
+        id="tourist-place-10"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Sanguthurai Beach</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d63200.87363284352!2d77.44866818243041!3d8.09591458466528!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04ee32eb582bed%3A0xc465ae43a8c13187!2sSanguthurai%20Beach%2C%20Tamil%20Nadu!3m2!1d8.099879999999999!2d77.4260661!5e0!3m2!1sen!2sin!4v1763308656571!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Sanguthurai Beach</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari, Tamil Nadu</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Sanguthurai Beach, Tamil Nadu</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FY1SqhgYMAfxsydXV8"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/Y1SqhgYMAfxsydXV8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 11 ===== -->
+      <section
+        id="tourist-place-11"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Padmanabhapuram Palace</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d252758.87105661404!2d77.2699878187622!3d8.166704907814154!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04f8f729d2073d%3A0x257c390ae191b06f!2sPadmanabhapuram%20Palace%2C%20Chakala%2C%20Thuckalay%2C%20Tamil%20Nadu!3m2!1d8.2507482!2d77.3266015!5e0!3m2!1sen!2sin!4v1763301253434!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Padmanabhapuram Palace</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>: <small>Chakala, Thuckalay</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2Fik3LZdTMovqV5Amz8"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/ik3LZdTMovqV5Amz8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 12 ===== -->
+      <section
+        id="tourist-place-12"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Mathoor Hanging Trough</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d212528.58310518618!2d77.2424160327006!3d8.19566712955701!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04569baa5fefb5%3A0xacc48005d3fe9ab!2sMathoor%20Hanging%20Trough%2C%20Tamil%20Nadu%20629177!3m2!1d8.3358739!2d77.2949964!5e0!3m2!1sen!2sin!4v1763301430635!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Mathoor Hanging Trough</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FyYrXwRmKCETVUe3p8"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/yYrXwRmKCETVUe3p8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 13 ===== -->
+      <section
+        id="tourist-place-13"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Muttom Beach</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d252781.50564791393!2d77.26966621711269!3d8.13087408054864!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04fb3944ca3c15%3A0x878ac9d510dd39ec!2sMuttom%20Beach%2C%20Vellimalai%2C%20Muttom%2C%20Tamil%20Nadu!3m2!1d8.1239109!2d77.3145308!5e0!3m2!1sen!2sin!4v1763301511416!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Muttom Beach</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Muttom Beach, Vellimalai, Muttom</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2Fvi4j46pa3eyUkNXS9"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/vi4j46pa3eyUkNXS9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 14 ===== -->
+      <section
+        id="tourist-place-14"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Thengapattanam Beach</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d252761.60905570924!2d77.19702831856252!3d8.162378928673283!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b05004991230143%3A0xde5a5358687815e4!2sThengapattanam%20Beach%2C%20Thengapattanam%2C%20Tamil%20Nadu!3m2!1d8.2387402!2d77.16925379999999!5e0!3m2!1sen!2sin!4v1763301574753!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Thengapattanam Beach</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Thengapattanam Beach, Thengapattanam</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FPczMfwoy9Ry6T2Hj7"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/PczMfwoy9Ry6T2Hj7"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 15 ===== -->
+      <section
+        id="tourist-place-15"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Udayagiri Fort</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d126379.71785561775!2d77.36375550179503!3d8.165812952075946!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04f853cfffffff%3A0x4ee55ea16a5d0428!2sUdayagiri%20Fort%2C%2068VR%2B549%2C%20Noorul%20Islam%20University%20to%20Puliyuurkurichi%2C%20Kumaracoil%2C%20Padmanabhapuram%2C%20Tamil%20Nadu%20629175!3m2!1d8.242910199999999!2d77.3403627!5e0!3m2!1sen!2sin!4v1763301621379!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Udayagiri Fort</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Udayagiri Fort, Padmanabhapuram</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FAGopSiyjvujQ3Wgh8"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/AGopSiyjvujQ3Wgh8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 16 ===== -->
+      <section
+        id="tourist-place-16"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Kaalimalai View Point</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d252686.1236861906!2d77.22483383050982!3d8.280822114047032!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b044d0039bae7d3%3A0x49f2a281b2bb80a1!2sF69F%2B5WQ%20Kaalimalai%20View%20point%2C%20Pathukani%2C%20Tamil%20Nadu%20629101!3m2!1d8.4679625!2d77.2248594!5e0!3m2!1sen!2sin!4v1763318443653!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Kaalimalai View Point</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari, Tamil Nadu</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Kaalimalai View Point, F69F+5WQ, Pathukani</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2Fv9Pt9V7vZY8CrtAL8"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/v9Pt9V7vZY8CrtAL8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 17 ===== -->
+      <section
+        id="tourist-place-17"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Kalikesam Eco Camp</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d304890.00967354426!2d77.36779774047801!3d8.25099883929581!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b045b327ffc2cbd%3A0x69c955249ea51019!2s9CH5%2B66R%20Kalikesam%20Eco%20Camp%2C%20Keeriparai%2C%20Tamil%20Nadu%20629851!3m2!1d8.3781219!2d77.4080286!5e0!3m2!1sen!2sin!4v1763318919093!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Kalikesam Eco Camp</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari, Tamil Nadu</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Kalikesam Eco Camp, 9CH5+66R, Keeriparai</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FV2rr8ddhXFqDJPZz9"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/V2rr8ddhXFqDJPZz9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tourist Place 18 ===== -->
+      <section
+        id="tourist-place-18"
+        class="view place-view"
+        aria-hidden="true"
+        style="--bg-url: url('pexels-pixabay-237272.jpg')"
+      >
+        <div class="header">
+          <div class="title">Mambazhathuraiyar Reservoir</div>
+          <button class="btn back-btn" onclick="App.show('view-tourism')">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="place-card">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.show('view-tourism')">
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="place-body">
+              <div class="place-left">
+                <iframe
+                  class="place-map"
+                  src="https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d126381.29131951918!2d77.37169929114386!3d8.160840139216582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e6!4m5!1s0x3b04ed310b4e670d%3A0xa41f5be93b4cba9a!2sKanyakumari%20Beach%2C%20Kanniyakumari%2C%20Tamil%20Nadu!3m2!1d8.0866137!2d77.5544412!4m5!1s0x3b04f77dccb3d125%3A0x3f2ced68d61ebea4!2sMambazhathuraiyar%20Reservoir%2C%20Tamil%20Nadu!3m2!1d8.2332663!2d77.3805318!5e0!3m2!1sen!2sin!4v1763318985630!5m2!1sen!2sin"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="place-right">
+                <div class="place-title">Mambazhathuraiyar Reservoir</div>
+                <div class="place-info">
+                  <div class="info-row">
+                    <strong>From</strong>:
+                    <small>Kanyakumari Beach, Kanniyakumari, Tamil Nadu</small>
+                  </div>
+                  <div class="info-row">
+                    <strong>To</strong>:
+                    <small>Mambazhathuraiyar Reservoir, Tamil Nadu</small>
+                  </div>
+                </div>
+                <div class="qr-box">
+                  <div><strong>Scan this QR</strong></div>
+                  <img
+                    alt="Open in Maps QR"
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fmaps.app.goo.gl%2FtJLgWoYF6JSQV8vSA"
+                  />
+                  <a
+                    href="https://maps.app.goo.gl/tJLgWoYF6JSQV8vSA"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open in Google Maps</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ===== English Dashboard ===== -->
+      <section id="view-english" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="en-title">Dashboard</div>
+          <button class="btn back-btn" onclick="App.actions.backToHome()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="dashboard-container">
+            <div class="top-controls">
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                ← Home
+              </button>
+            </div>
+            <div class="services-grid">
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('missing')"
+              >
+                <div class="service-icon">
+                  <span class="icon-mask" data-icon="file"></span>
+                </div>
+                <div class="service-text" id="svc-missing-text">
+                  Complaint Registration
+                </div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('talk')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="phone"></span>
+                </div>
+                <div class="service-text" id="svc-talk-text">
+                  Emergency Call
+                </div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('civilian')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="person"></span>
+                </div>
+                <div class="service-text" id="svc-civilian-text">
+                  Found Item Registration form
+                </div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('tourism')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="location"></span>
+                </div>
+                <div class="service-text" id="svc-tourism-text">
+                  Tourism Guide
+                </div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('kumari')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="shield"></span>
+                </div>
+                <div class="service-text" id="svc-kumari-text">
+                  Kumari Police Blog Page
+                </div>
+              </button>
+
+              <!-- Helpline button inserted before About -->
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('helpline')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="headset"></span>
+                </div>
+                <div class="service-text" id="svc-helpline-text">Helpline</div>
+              </button>
+
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('about')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="info"></span>
+                </div>
+                <div class="service-text" id="svc-about-text">About</div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('guide')"
+              >
+                <div class="service-icon" style="background: var(--grad-warm)">
+                  <span class="icon-mask" data-icon="book"></span>
+                </div>
+                <div class="service-text" id="svc-guide-text">User Guide</div>
+              </button>
+              <button
+                class="btn service-btn"
+                onclick="App.actions.openService('sos')"
+              >
+                <div class="service-icon">
+                  <img src="SOS.png" alt="SOS" class="icon-img moon" />
+                </div>
+                <div class="service-text" id="svc-sos-text">emergency SOS</div>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="status-message" id="en-status"></div>
+      </section>
+
+      <!-- ===== Missing Complaints ===== -->
+      <section id="view-missing" class="view form-screen" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="missing-title">Complaint Form</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="form-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="form-content">
+              <form id="mc-form" onsubmit="return App.missing.submit(event)">
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="mc-username-label"
+                    for="mc-username"
+                    >Name:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="mc-username"
+                      class="form-input"
+                      placeholder="enter your name"
+                      autocomplete="name"
+                      aria-required="true"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" id="mc-mobile-label" for="mc-mobile"
+                    >Mobile no:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="tel"
+                      id="mc-mobile"
+                      class="form-input"
+                      placeholder="enter your 10-digit mobile number"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      maxlength="10"
+                      autocomplete="tel"
+                      aria-required="true"
+                      title="Enter a 10-digit mobile number"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="mc-address-label"
+                    for="mc-address"
+                    >Address:</label
+                  >
+                  <div class="input-container">
+                    <textarea
+                      id="mc-address"
+                      class="form-input form-textarea"
+                      placeholder="enter your residential address"
+                      aria-required="true"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="missing-object-group" id="mc-quick-details">
+                  <label
+                    class="form-label"
+                    id="mc-items-label"
+                    data-i18n="itemsLost"
+                    >Items lost</label
+                  >
+                  <div
+                    class="gc-section-title"
+                    id="mc-choose-title"
+                    data-i18n="chooseAll"
+                  >
+                    Choose all that apply
+                  </div>
+                  <div class="item-chips" id="mc-items">
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="bag"
+                      onclick="App.missing.toggleItem(event,'bag')"
+                      data-i18n="itemBag"
+                    >
+                      Bag
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="wallet"
+                      onclick="App.missing.toggleItem(event,'wallet')"
+                      data-i18n="itemWallet"
+                    >
+                      Wallet/Purse
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="phone"
+                      onclick="App.missing.toggleItem(event,'phone')"
+                      data-i18n="itemPhone"
+                    >
+                      Phone
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="keys"
+                      onclick="App.missing.toggleItem(event,'keys')"
+                      data-i18n="itemKeys"
+                    >
+                      Keys
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="idcard"
+                      onclick="App.missing.toggleItem(event,'idcard')"
+                      data-i18n="itemIdCard"
+                    >
+                      ID Card
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="documents"
+                      onclick="App.missing.toggleItem(event,'documents')"
+                      data-i18n="itemDocuments"
+                    >
+                      Documents
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="cash"
+                      onclick="App.missing.toggleItem(event,'cash')"
+                      data-i18n="itemCash"
+                    >
+                      Cash
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="jewellery"
+                      onclick="App.missing.toggleItem(event,'jewellery')"
+                      data-i18n="itemJewellery"
+                    >
+                      Jewellery
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="laptop"
+                      onclick="App.missing.toggleItem(event,'laptop')"
+                      data-i18n="itemLaptop"
+                    >
+                      Laptop
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="tablet"
+                      onclick="App.missing.toggleItem(event,'tablet')"
+                      data-i18n="itemTablet"
+                    >
+                      Tablet
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="usb"
+                      onclick="App.missing.toggleItem(event,'usb')"
+                      data-i18n="itemUsb"
+                    >
+                      USB Drive
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="card"
+                      onclick="App.missing.toggleItem(event,'card')"
+                      data-i18n="itemCard"
+                    >
+                      💳 Credit/Debit Card
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="other"
+                      onclick="App.missing.toggleItem(event,'other')"
+                      data-i18n="itemOther"
+                    >
+                      ➕ Other
+                    </button>
+                  </div>
+                  <div
+                    id="mc-items-error"
+                    class="field-error"
+                    style="display: none"
+                  ></div>
+                  <div
+                    class="gc-other"
+                    id="mc-other-wrap"
+                    style="display: none"
+                  >
+                    <label
+                      for="mc-other"
+                      class="form-label"
+                      id="mc-other-label"
+                      data-i18n="specifyOther"
+                      style="margin: 8px 0 6px"
+                      >Specify other item</label
+                    >
+                    <input
+                      type="text"
+                      id="mc-other"
+                      class="form-input"
+                      placeholder="Type the item name"
+                      oninput="App.missing.onOtherInput(event)"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="mc-details-label"
+                    for="mc-details"
+                    >Details:</label
+                  >
+                  <div class="input-container">
+                    <textarea
+                      id="mc-details"
+                      class="form-input form-textarea"
+                      placeholder="Please provide detailed information about the missing item..."
+                      aria-required="true"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="mc-submit">
+                  Send
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="success-message" id="mc-success">
+          Complaint submitted successfully!
+        </div>
+      </section>
+
+      <!-- ===== One Time Talk ===== -->
+      <section id="view-talk" class="view form-screen" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="talk-title">Emergency Call</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="form-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="form-content">
+              <form id="ot-form" onsubmit="return App.talk.submit(event)">
+                <div class="form-group">
+                  <label class="form-label" for="ot-caller-name"
+                    >Your Name:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="ot-caller-name"
+                      class="form-input"
+                      placeholder="enter your name"
+                      autocomplete="name"
+                      aria-required="true"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="ot-caller-mobile"
+                    >Your Mobile Number:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="tel"
+                      id="ot-caller-mobile"
+                      class="form-input"
+                      placeholder="enter your 10-digit mobile number"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      maxlength="10"
+                      autocomplete="tel"
+                      aria-required="true"
+                      title="Enter a 10-digit mobile number"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="ot-recipient-name"
+                    >Person to Call:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="ot-recipient-name"
+                      class="form-input"
+                      placeholder="enter the name of person to call"
+                      aria-required="true"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="ot-recipient-mobile"
+                    >Their Mobile Number:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="tel"
+                      id="ot-recipient-mobile"
+                      class="form-input"
+                      placeholder="enter the 10-digit mobile number"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      maxlength="10"
+                      autocomplete="tel"
+                      aria-required="true"
+                      title="Enter a 10-digit mobile number"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="ot-reason"
+                    >Reason for Calling (Optional):</label
+                  >
+                  <div class="input-container">
+                    <textarea
+                      id="ot-reason"
+                      class="form-input form-textarea"
+                      placeholder="enter reason for calling (optional)"
+                      aria-required="false"
+                    ></textarea>
+                  </div>
+                </div>
+
+                <button type="submit" class="request-btn" id="ot-submit">
+                  request call
+                </button>
+              </form>
+              
+              <!-- MSG91 Call Status Display -->
+              <div id="call-status-container" class="call-status-container" style="display: none;">
+                <div id="call-status" class="call-status"></div>
+                <div id="call-progress" class="call-progress">
+                  <div class="progress-spinner"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="success-message" id="ot-success">
+          Call request submitted successfully!<br />You will receive a call
+          shortly.
+        </div>
+      </section>
+
+      <!-- ===== Found Item Registration form (formerly Good Civilian) ===== -->
+      <section id="view-civilian" class="view form-screen" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="civilian-title">Found Item Registration form</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="form-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="form-content">
+              <form id="gc-form" onsubmit="return App.civilian.submit(event)">
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-username-label"
+                    for="gc-username"
+                    >Name:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="gc-username"
+                      class="form-input"
+                      placeholder="enter your name"
+                      autocomplete="name"
+                      aria-required="true"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" id="gc-mobile-label" for="gc-mobile"
+                    >Mobile no:</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="tel"
+                      id="gc-mobile"
+                      class="form-input"
+                      placeholder="enter your 10-digit mobile number"
+                      inputmode="numeric"
+                      pattern="[0-9]{10}"
+                      maxlength="10"
+                      autocomplete="tel"
+                      aria-required="true"
+                      title="Enter a 10-digit mobile number"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-address-label"
+                    for="gc-address"
+                    >Address:</label
+                  >
+                  <div class="input-container">
+                    <textarea
+                      id="gc-address"
+                      class="form-input form-textarea"
+                      placeholder="enter your residential address"
+                      aria-required="true"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="missing-object-group" id="gc-quick-details">
+                  <label
+                    class="form-label"
+                    id="gc-quick-label"
+                    data-i18n="quickDetails"
+                    >Quick details</label
+                  >
+
+                  <!-- Items found: choose all that apply -->
+                  <div
+                    class="gc-section-title"
+                    id="gc-items-title"
+                    data-i18n="itemsFound"
+                  >
+                    Items found
+                  </div>
+                  <div class="item-chips" id="gc-items">
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="bag"
+                      onclick="App.civilian.toggleItem(event,'bag')"
+                      data-i18n="itemBag"
+                    >
+                      Bag
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="wallet"
+                      onclick="App.civilian.toggleItem(event,'wallet')"
+                      data-i18n="itemWallet"
+                    >
+                      Wallet/Purse
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="phone"
+                      onclick="App.civilian.toggleItem(event,'phone')"
+                      data-i18n="itemPhone"
+                    >
+                      Phone
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="keys"
+                      onclick="App.civilian.toggleItem(event,'keys')"
+                      data-i18n="itemKeys"
+                    >
+                      Keys
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="idcard"
+                      onclick="App.civilian.toggleItem(event,'idcard')"
+                      data-i18n="itemIdCard"
+                    >
+                      ID Card
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="documents"
+                      onclick="App.civilian.toggleItem(event,'documents')"
+                      data-i18n="itemDocuments"
+                    >
+                      Documents
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="cash"
+                      onclick="App.civilian.toggleItem(event,'cash')"
+                      data-i18n="itemCash"
+                    >
+                      Cash
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="jewellery"
+                      onclick="App.civilian.toggleItem(event,'jewellery')"
+                      data-i18n="itemJewellery"
+                    >
+                      Jewellery
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="laptop"
+                      onclick="App.civilian.toggleItem(event,'laptop')"
+                      data-i18n="itemLaptop"
+                    >
+                      Laptop
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="tablet"
+                      onclick="App.civilian.toggleItem(event,'tablet')"
+                      data-i18n="itemTablet"
+                    >
+                      Tablet
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="usb"
+                      onclick="App.civilian.toggleItem(event,'usb')"
+                      data-i18n="itemUsb"
+                    >
+                      USB Drive
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="card"
+                      onclick="App.civilian.toggleItem(event,'card')"
+                      data-i18n="itemCard"
+                    >
+                      💳 Credit/Debit Card
+                    </button>
+                    <button
+                      type="button"
+                      class="item-chip"
+                      data-key="other"
+                      onclick="App.civilian.toggleItem(event,'other')"
+                      data-i18n="itemOther"
+                    >
+                      ➕ Other
+                    </button>
+                  </div>
+                  <div
+                    id="gc-items-error"
+                    class="field-error"
+                    style="display: none"
+                  ></div>
+                  <div
+                    class="gc-other"
+                    id="gc-other-wrap"
+                    style="display: none"
+                  >
+                    <label
+                      for="gc-other"
+                      class="form-label"
+                      id="gc-other-label"
+                      data-i18n="specifyOther"
+                      style="margin: 8px 0 6px"
+                      >Specify other item</label
+                    >
+                    <input
+                      type="text"
+                      id="gc-other"
+                      class="form-input"
+                      placeholder="Type the item name"
+                      oninput="App.civilian.onOtherInput(event)"
+                    />
+                  </div>
+
+
+                <!-- Unique to Good Civilian: where/when found, handover, photo -->
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-foundLocation-label"
+                    for="gc-foundLocation"
+                    >Where did you find it?</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="text"
+                      id="gc-foundLocation"
+                      class="form-input"
+                      placeholder="e.g., Near bus stand, Platform 2"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-foundAt-label"
+                    for="gc-foundAt"
+                    >When did you find it?</label
+                  >
+                  <div class="input-container">
+                    <input
+                      type="datetime-local"
+                      id="gc-foundAt"
+                      class="form-input"
+                    />
+                  </div>
+                </div>
+
+              
+
+                <div class="form-group">
+                  <label
+                    class="form-label"
+                    id="gc-details-label"
+                    for="gc-details"
+                    >Describe the found item:</label
+                  >
+                  <div class="input-container">
+                    <textarea
+                      id="gc-details"
+                      class="form-input form-textarea"
+                      placeholder="Add unique marks, condition, brand/model, etc."
+                      aria-required="true"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="gc-submit">
+                  submit
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="success-message" id="gc-success">
+          Thank you for reporting the found item!<br />Your report has been
+          submitted successfully.<br />Police will investigate the matter.
+        </div>
+      </section>
+
+      <!-- ===== Tourism (Sutrula Thunavan) ===== -->
+      <section id="view-tourism" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="tourism-title">Tourism Guide</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="gallery-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="gallery-content">
+              <div class="info-text" id="tour-info-text">
+                Welcome to Kanyakumari Tourist Guide - Explore the beautiful
+                attractions
+              </div>
+              <div class="gallery-grid" id="tour-gallery">
+                <!-- New Places -->
+                <div class="gallery-item" onclick="App.show('tourist-place-7')">
+                  <img
+                    class="gallery-image"
+                    src="lemur.png"
+                    alt="Lemur Beach"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Lemur Beach</div>
+                </div>
+                <div class="gallery-item" onclick="App.show('tourist-place-8')">
+                  <img
+                    class="gallery-image"
+                    src="chottavilai.png"
+                    alt="Chothavilai Beach"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Chothavilai Beach</div>
+                </div>
+                <div class="gallery-item" onclick="App.show('tourist-place-9')">
+                  <img
+                    class="gallery-image"
+                    src="vattakottai fort.png"
+                    alt="Vattakottai Fort"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Vattakottai Fort</div>
+                </div>
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-10')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="Sanguturai.png"
+                    alt="Sanguthurai Beach"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Sanguthurai Beach</div>
+                </div>
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-11')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="padmanababuram.png"
+                    alt="Padmanabhapuram Palace"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Padmanabhapuram Palace</div>
+                </div>
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-12')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="mathur.png"
+                    alt="Mathoor Hanging Trough"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Mathoor Hanging Trough</div>
+                </div>
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-13')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="muttom.png"
+                    alt="Muttom Beach"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Muttom Beach</div>
+                </div>
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-14')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="tengapattnam.png"
+                    alt="Thengapattanam Beach"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Thengapattanam Beach</div>
+                </div>
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-15')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="udayagiri.png"
+                    alt="Udayagiri Fort"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Udayagiri Fort</div>
+                </div>
+                <!-- Added: Kaalimalai View Point -->
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-16')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="Kaaalimalai.png"
+                    alt="Kaalimalai View Point"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Kaalimalai View Point</div>
+                </div>
+                <!-- Added: Kalikesam Eco Camp -->
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-17')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="kalikesam.png"
+                    alt="Kalikesam Eco Camp"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Kalikesam Eco Camp</div>
+                </div>
+                <!-- Added: Mambazhathuraiyar Reservoir -->
+                <div
+                  class="gallery-item"
+                  onclick="App.show('tourist-place-18')"
+                >
+                  <img
+                    class="gallery-image"
+                    src="mamaza.png"
+                    alt="Mambazhathuraiyar Reservoir"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div class="gallery-overlay">Mambazhathuraiyar Reservoir</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Kumari Police (Blog-driven) ===== -->
+      <section id="view-kumari" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="kumari-page-title">About Kumari Police Blog Page</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="info-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="info-content">
+              <!-- Blog list will be rendered here from Firebase -->
+              <div
+                id="kumari-blog-list"
+                class="blog-list"
+                aria-live="polite"
+              ></div>
+              <div
+                id="kumari-empty"
+                class="info-text"
+                style="display: none; text-align: center"
+              >
+                No posts available yet.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Helpline ===== -->
+      <section id="view-helpline" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="helpline-title">Helpline</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="info-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="info-content">
+              <h2
+                class="hlp-title"
+                style="
+                  margin: 0 0 16px;
+                  text-align: center;
+                  font-size: 26px;
+                  font-weight: 800;
+                "
+              >
+                KANNIYAKUMARI DISTRICT POLICE
+              </h2>
+              <div
+                class="directory-note"
+                id="helpline-note"
+                style="
+                  text-align: center;
+                  margin-bottom: 18px;
+                  font-size: 14px;
+                  color: var(--text2);
+                "
+              >
+                Official contact directory – phone numbers are provided for
+                immediate reference.
+              </div>
+              <div
+                class="table-wrap"
+                style="
+                  overflow: auto;
+                  max-height: 70vh;
+                  border: 1px solid var(--border);
+                  border-radius: 12px;
+                  background: #fff;
+                "
+              >
+                <table
+                  class="helpline-table"
+                  style="
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 14px;
+                  "
+                >
+                  <caption
+                    style="
+                      text-align: left;
+                      font-weight: 700;
+                      padding: 12px 16px;
+                      background: #f7f4f1;
+                      border-bottom: 1px solid var(--border);
+                    "
+                  >
+                    KANNIYAKUMARI DISTRICT POLICE – Contact Directory
+                  </caption>
+                  <thead style="background: #dacfc4">
+                    <tr>
+                      <th
+                        scope="col"
+                        style="padding: 8px 10px; text-align: left"
+                      >
+                        SL.No
+                      </th>
+                      <th
+                        scope="col"
+                        style="padding: 8px 10px; text-align: left"
+                      >
+                        Station
+                      </th>
+                      <th
+                        scope="col"
+                        style="padding: 8px 10px; text-align: left"
+                      >
+                        Name
+                      </th>
+                      <th
+                        scope="col"
+                        style="padding: 8px 10px; text-align: left"
+                      >
+                        Rank
+                      </th>
+                      <th
+                        scope="col"
+                        style="padding: 8px 10px; text-align: left"
+                      >
+                        Phone Number
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- 1. Tourist Patrol (4 wheeler) -->
+                    <tr>
+                      <td>1</td>
+                      <td>Tourist Patrol (4 wheeler)</td>
+                      <td>Tr.Venkatesh</td>
+                      <td>HC 1069</td>
+                      <td>9498197605</td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td>Tourist Patrol (4 wheeler)</td>
+                      <td>Tr.Bernath Jehin</td>
+                      <td>PC 2133</td>
+                      <td>9498205806</td>
+                    </tr>
+                    <!-- 2. Tourist Patrol (2 wheeler) -->
+                    <tr>
+                      <td>3</td>
+                      <td>Tourist Patrol (2 wheeler)</td>
+                      <td>Tr.Manikandan</td>
+                      <td>PC 2024</td>
+                      <td>9659827061</td>
+                    </tr>
+                    <tr>
+                      <td>4</td>
+                      <td>Tourist Patrol (2 wheeler)</td>
+                      <td>Tr.Vijin</td>
+                      <td>PC 3218</td>
+                      <td>9498209195</td>
+                    </tr>
+                    <!-- 3. Kanniyakumari Station Police -->
+                    <tr>
+                      <td>5</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Saravanan</td>
+                      <td>Inspector</td>
+                      <td>9498104809</td>
+                    </tr>
+                    <tr>
+                      <td>6</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Vinish Babu</td>
+                      <td>SI</td>
+                      <td>9498190967</td>
+                    </tr>
+                    <tr>
+                      <td>7</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tmt.EakiThai</td>
+                      <td>WSI</td>
+                      <td>9498193685</td>
+                    </tr>
+                    <tr>
+                      <td>8</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Mohan</td>
+                      <td>SSI 782</td>
+                      <td>9498197449</td>
+                    </tr>
+                    <tr>
+                      <td>9</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Ruban Jeya Thilak</td>
+                      <td>SSI 2046</td>
+                      <td>9442179676</td>
+                    </tr>
+                    <tr>
+                      <td>10</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Naga Rajan</td>
+                      <td>SSI 1716</td>
+                      <td>9498197034</td>
+                    </tr>
+                    <tr>
+                      <td>11</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Packiyaraj</td>
+                      <td>SSI 792</td>
+                      <td>9498197039</td>
+                    </tr>
+                    <tr>
+                      <td>12</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Suresh</td>
+                      <td>SSI 2822</td>
+                      <td>9498104963</td>
+                    </tr>
+                    <tr>
+                      <td>13</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Daniel Arul Sekar</td>
+                      <td>SSI 1856</td>
+                      <td>9498196870</td>
+                    </tr>
+                    <tr>
+                      <td>14</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Balachandar</td>
+                      <td>SSI 1860</td>
+                      <td>9498196869</td>
+                    </tr>
+                    <tr>
+                      <td>15</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Edison</td>
+                      <td>SSI 57</td>
+                      <td>9498196037</td>
+                    </tr>
+                    <tr>
+                      <td>16</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Jeyapaul</td>
+                      <td>HC 199</td>
+                      <td>9498120053</td>
+                    </tr>
+                    <tr>
+                      <td>17</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Selvin</td>
+                      <td>HC 322</td>
+                      <td>9498193860</td>
+                    </tr>
+                    <tr>
+                      <td>18</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Jeyachandaran</td>
+                      <td>HC 1952</td>
+                      <td>9498106764</td>
+                    </tr>
+                    <tr>
+                      <td>19</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Vasan</td>
+                      <td>HC 2058</td>
+                      <td>9498195159</td>
+                    </tr>
+                    <tr>
+                      <td>20</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Vijaya Basker</td>
+                      <td>HC 2523</td>
+                      <td>9498210125</td>
+                    </tr>
+                    <tr>
+                      <td>21</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Subash Anandan</td>
+                      <td>HC 2600</td>
+                      <td>9498192658</td>
+                    </tr>
+                    <tr>
+                      <td>22</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Rajadurai</td>
+                      <td>HC 2811</td>
+                      <td>9788428500</td>
+                    </tr>
+                    <tr>
+                      <td>23</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Chenthil Suresh</td>
+                      <td>HC 2846</td>
+                      <td>9489667202</td>
+                    </tr>
+                    <tr>
+                      <td>24</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Sundar</td>
+                      <td>HC-3206</td>
+                      <td>9500888469</td>
+                    </tr>
+                    <tr>
+                      <td>25</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Manikanadan</td>
+                      <td>HC 2969</td>
+                      <td>9003327606</td>
+                    </tr>
+                    <tr>
+                      <td>26</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Sahaya Anitus</td>
+                      <td>HC-2679</td>
+                      <td>9498122670</td>
+                    </tr>
+                    <tr>
+                      <td>27</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tmt.JoselinBemila</td>
+                      <td>WHC 1124</td>
+                      <td>9498194254</td>
+                    </tr>
+                    <tr>
+                      <td>28</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tmt.Deepa</td>
+                      <td>WHC 2886</td>
+                      <td>9486894018</td>
+                    </tr>
+                    <tr>
+                      <td>29</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Seydali</td>
+                      <td>GrI 2720</td>
+                      <td>9498120193</td>
+                    </tr>
+                    <tr>
+                      <td>30</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tr.Sreedharan</td>
+                      <td>GrI 2754</td>
+                      <td>9750318556</td>
+                    </tr>
+                    <tr>
+                      <td>31</td>
+                      <td>Kanniyakumari Station Police</td>
+                      <td>Tmt.Sornaveni</td>
+                      <td>WHC-783</td>
+                      <td>9498197386</td>
+                    </tr>
+                    <!-- 4. Kanniyakumari AWPS -->
+                    <tr>
+                      <td>32</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.S.Sathiya Bama</td>
+                      <td>Woman.Inspector.</td>
+                      <td>9498193868</td>
+                    </tr>
+                    <tr>
+                      <td>33</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.R.M.Reolin</td>
+                      <td>WSI</td>
+                      <td>8300690821</td>
+                    </tr>
+                    <tr>
+                      <td>34</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.Krishnavathi</td>
+                      <td>WHC 2883</td>
+                      <td>7904610007</td>
+                    </tr>
+                    <tr>
+                      <td>35</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.S.Delphin Suja</td>
+                      <td>WHC 24</td>
+                      <td>7598850350</td>
+                    </tr>
+                    <tr>
+                      <td>36</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.Maheswari</td>
+                      <td>WHC 45</td>
+                      <td>9498196682</td>
+                    </tr>
+                    <tr>
+                      <td>37</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.Anitha</td>
+                      <td>WHC 549</td>
+                      <td>9498192401</td>
+                    </tr>
+                    <tr>
+                      <td>38</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.Geetha</td>
+                      <td>WHC 1965</td>
+                      <td>9498196548</td>
+                    </tr>
+                    <tr>
+                      <td>39</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.Mary Jeba</td>
+                      <td>WHC 2967</td>
+                      <td>9498144459</td>
+                    </tr>
+                    <tr>
+                      <td>40</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.Usha</td>
+                      <td>WHC 2887</td>
+                      <td>9498176447</td>
+                    </tr>
+                    <tr>
+                      <td>41</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.C</td>
+                      <td>WHC 2942</td>
+                      <td>9498119666</td>
+                    </tr>
+                    <tr>
+                      <td>42</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.G.Chithra</td>
+                      <td>WHC 2659</td>
+                      <td>9498122881</td>
+                    </tr>
+                    <tr>
+                      <td>43</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.N. Sri Lakshmi Devi</td>
+                      <td>WHC 3016</td>
+                      <td>9498186722</td>
+                    </tr>
+                    <tr>
+                      <td>44</td>
+                      <td>Kanniyakumari AWPS</td>
+                      <td>Tmt.Grecya</td>
+                      <td>WPC-3277</td>
+                      <td>9486863385</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== About ===== -->
+      <section id="view-about" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="about-title">About</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="info-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="info-content" id="about-content">
+              <!-- Hero -->
+              <header class="about-hero" aria-labelledby="about-hero-title">
+                <div class="about-hero-media" aria-hidden="true">
+                  <img
+                    src="KKLOGO.png"
+                    alt="Tamil Nadu Police"
+                    class="about-crest-xl"
+                    width="56"
+                    height="56"
+                  />
+                </div>
+                <div class="about-hero-text">
+                  <h2 class="about-hero-title"  style="font-size: xx-large;"  id="about-hero-title">
+                    Kumari Kavalan — Public Service Kiosk
+                  </h2>
+                  <p class="about-hero-sub"  style="font-size: large;" >
+                    Official citizen service terminal of Kanyakumari District
+                    Police
+                  </p>
+                </div>
+              </header>
+
+              <!-- Layout: Aside (summary) + Body (sections) -->
+              <div class="about-layout">
+                <aside class="about-aside" aria-label="Summary">
+                  <section
+                    class="about-card about-summary"
+                    aria-labelledby="about-summary-title"
+                  >
+                    <h3 id="about-summary-title" class="about-card-title">
+                      Summary
+                    </h3>
+                    <div class="kv">
+                      <div class="k">Version</div>
+                      <div class="v">1.0</div>
+                    </div>
+                    <div class="kv">
+                      <div class="k">Updated</div>
+                      <div class="v">Nov 2025</div>
+                    </div>
+                    <div class="kv">
+                      <div class="k">Maintainer</div>
+                      <div class="v">Kanyakumari District Police</div>
+                    </div>
+                    
+                  </section>
+
+                  <section
+                    class="about-card about-features"
+                    aria-labelledby="about-features-title"
+                  >
+                    <h3 id="about-features-title" class="about-card-title">
+                      Key Services
+                    </h3>
+                    <div class="about-pills" role="list">
+                      <span role="listitem" class="pill">
+                        Complaint Registration</span
+                      >
+                      <span role="listitem" class="pill">Emergency Call</span>
+                      <span role="listitem" class="pill">Found Item Registration form</span>
+                      <span role="listitem" class="pill">Tourism Guide</span>
+                      <span role="listitem" class="pill">Helpline</span>
+                    </div>
+                  </section>
+                </aside>
+
+                <div class="about-body">
+                  <section
+                    class="about-section"
+                    aria-labelledby="about-purpose-title"
+                  >
+                    <h3  style="font-size: xx-large;"  id="about-purpose-title" class="about-section-title">
+                      Purpose
+                    </h3>
+                    <p class="about-intro">
+                      The primary purpose of this kiosk is to provide a secure, accessible, and user-friendly platform for the public and tourists to interact with the Kanyakumari District Police. It enables individuals to file complaints, report incidents, and seek emergency assistance without delay or language barriers. By offering multilingual support, clear guidance, and direct digital communication with nearby police units, the kiosk ensures that essential services remain available to everyone, including those unfamiliar with the region or hesitant to approach officers directly. This system enhances public safety, improves response times, and strengthens the overall efficiency and transparency of police-public interaction within the district.
+                    </p>
+                  </section>
+
+                  <section
+                    class="about-section"
+                    aria-labelledby="about-ack-title"
+                  >
+                    <h3 id="about-ack-title" style="font-size: xx-large;" class="about-section-title">
+                      Special Thanks!
+                    </h3>
+                    <div class="about-list" role="list">
+                      <div class="about-person" role="listitem">
+                        <div class="about-person-photo">
+                          <img src="team-photos/dr-stalin.jpg" alt="Dr. R. STALIN, IPS" class="person-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23ddd%22 width=%22200%22 height=%22200%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2218%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EPhoto%3C/text%3E%3C/svg%3E'" />
+                        </div>
+                        <div class="about-person-details">
+                          <div class="name" style="font-size: x-large;">Dr. R. STALIN, IPS</div>
+                          <div class="role" style="font-size: large;">
+                            Superintendent of Police, Kanyakumari District
+                          </div>
+                          <div class="about-intro">With profound respect and gratitude, we extend our heartfelt appreciation to Dr. R. Stalin, IPS, whose vision, initiative, and unwavering support made this kiosk project possible. His leadership, guidance, and commitment to public safety have been instrumental in driving this innovation forward, ensuring a more accessible and citizen-friendly policing experience for everyone in Kanyakumari District.</div>
+                        </div>
+                      </div>
+                      
+                    </div>
+                  </section>
+
+                  <section
+                    class="about-section"
+                    aria-labelledby="about-team-title"
+                  >
+                    <h3  style="font-size: xx-large;"  id="about-team-title" class="about-section-title">
+                      Project Team
+                    </h3>
+                    <div class="about-list" role="list">
+                      <div class="about-person" role="listitem">
+                        <div class="about-person-photo">
+                          <img src="team-photos/joshua-peter.jpg" alt="JOSHUA PETER S" class="person-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect fill=%22%23ddd%22 width=%22150%22 height=%22150%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EPhoto%3C/text%3E%3C/svg%3E'" />
+                        </div>
+                        <div class="about-person-details">
+                          <div class="name" style="font-size: larger;">JOSHUA PETER S</div>
+                          <div class="role" style="font-size: large;">Team Lead</div>
+                          <div class="about-intro">
+                            BE CSE, Ponjesly College of Engineering
+                          </div>
+                        </div>
+                      </div>
+                      <div class="about-person" role="listitem">
+                        <div class="about-person-photo">
+                          <img src="team-photos/jobin-j.jpg" alt="JOBIN J" class="person-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect fill=%22%23ddd%22 width=%22150%22 height=%22150%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EPhoto%3C/text%3E%3C/svg%3E'" />
+                        </div>
+                        <div class="about-person-details">
+                          <div class="name" style="font-size: larger;">JOBIN J</div>
+                          <div class="role" style="font-size: large;">Full Stack Developer, R&D</div>
+                          <div class="about-intro">
+                            B.Tech IT, Ponjesly College of Engineering
+                          </div>
+                        </div>
+                      </div>
+                      <div class="about-person" role="listitem">
+                        <div class="about-person-photo">
+                          <img src="team-photos/sharik-ahmed.jpg" alt="SHARIK AHMED H" class="person-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect fill=%22%23ddd%22 width=%22150%22 height=%22150%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EPhoto%3C/text%3E%3C/svg%3E'" />
+                        </div>
+                        <div class="about-person-details">
+                          <div class="name" style="font-size: larger;">SHARIK AHMED H</div>
+                          <div class="role" style="font-size: large;">Graphic Design & Testing</div>
+                          <div class="about-intro">
+                            BE CSE, Ponjesly College of Engineering
+                          </div>
+                        </div>
+                      </div>
+                      <div class="about-person" role="listitem">
+                        <div class="about-person-photo">
+                          <img src="team-photos/irfan-arshad.jpg" alt="MOHAMED IRFAN ARSHAD A" class="person-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect fill=%22%23ddd%22 width=%22150%22 height=%22150%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EPhoto%3C/text%3E%3C/svg%3E'" />
+                        </div>
+                        <div class="about-person-details">
+                          <div class="name" style="font-size: larger;">MOHAMED IRFAN ARSHAD A</div>
+                          <div class="role" style="font-size: large;">
+                            Software Planning, Architecture & Security
+                          </div>
+                          <div class="about-intro">
+                            BE CSE, Ponjesly College of Engineering
+                          </div>
+                          
+                        </div>
+                      </div>
+                      <div class="about-person" role="listitem">
+                        <div class="about-person-photo">
+                          <img src="team-photos/mahshoq.jpg" alt="M. S. MOHAMED MAHSHOQ" class="person-photo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Crect fill=%22%23ddd%22 width=%22150%22 height=%22150%22/%3E%3Ctext fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3EPhoto%3C/text%3E%3C/svg%3E'" />
+                        </div>
+                        <div class="about-person-details">
+                          <div class="name" style="font-size: larger;">M. S. MOHAMED MAHSHOQ</div>
+                          <div class="role" style="font-size: large;">Full Stack Developer</div>
+                          <div class="about-intro">
+                            BE CSE, Ponjesly College of Engineering
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+
+              <footer class="about-footer" aria-label="Legal and contact">
+                <div class="about-meta">
+                  <div>© Kanyakumari District Police</div>
+                  <div>Version 1.0 • Updated Nov 2025</div>
+                </div>
+                <div class="about-note">
+                  For assistance, use the Helpline section or contact the
+                  District Police Office through official channels.
+                </div>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Guide ===== -->
+      <section id="view-guide" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="guide-title">Guide</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="info-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="info-content">
+              <div class="info-text" id="guide-intro" data-i18n="guideIntro">
+                This User Guide explains each dashboard button with clear steps
+                and what happens after you submit.
+              </div>
+
+              <div class="guide-list">
+                <!-- Complaint Registration -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <span class="icon-mask" data-icon="file"></span>
+                    </div>
+                    <div class="guide-name" data-i18n="guideMissing">
+                      Complaint Registration
+                    </div>
+                    <div class="guide-chips">
+                      <span class="chip cloud"
+                        ><span class="icon-mask" data-icon="info"></span>
+                        <span data-i18n="chipReportLost"
+                          >Report Lost Items</span
+                        ></span
+                      >
+                    </div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gMissing1">
+                      Enter your Name and 10-digit Mobile number.
+                    </li>
+                    <li data-i18n="gMissing2">Type your Address.</li>
+                    <li data-i18n="gMissing3">
+                      Select the missing object (Bag, Wallet, Phone, Others).
+                    </li>
+                    <li data-i18n-html="gMissing4">
+                      Describe details clearly, then tap <strong>Send</strong>.
+                    </li>
+                  </ol>
+                  <div class="guide-next">
+                    <div class="next-label" data-i18n="whatNext">
+                      What happens next
+                    </div>
+                    <div class="next-detail" data-i18n="gMissingNext">
+                      Your complaint has been sent to the police dashboard. They
+                      will review it and respond shortly
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Emergency Call -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <span class="icon-mask" data-icon="phone"></span>
+                    </div>
+                    <div class="guide-name" data-i18n="guideEmergency">
+                      Emergency Call
+                    </div>
+                    <div class="guide-chips">
+                      <span class="chip local"
+                        ><span class="icon-mask" data-icon="info"></span
+                        ><span data-i18n="chipUrgentOnly"
+                          >Urgent Calls Only</span
+                        ></span
+                      >
+                    </div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gEmergency1">
+                      Enter your Name, Mobile number and Address.
+                    </li>
+                    <li data-i18n="gEmergency2">
+                      Optionally, upload a picture related to your request.
+                    </li>
+                    <li data-i18n-html="gEmergency3">
+                      Enter the 10-digit <strong>Outgoing number</strong> you
+                      wish to call.
+                    </li>
+                    <li data-i18n-html="gEmergency4">
+                      Tap <strong>request call</strong> to submit.
+                    </li>
+                  </ol>
+                  <div class="guide-next">
+                    <div class="next-label" data-i18n="whatNext">
+                      What happens next
+                    </div>
+                    <div class="next-detail" data-i18n="gEmergencyNext">
+                      Your request is recorded on this kiosk and a confirmation
+                      appears. Staff will place the call to the number you
+                      provided. For privacy, the form clears automatically after
+                      a short time.
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Found Item Registration form -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <span class="icon-mask" data-icon="person"></span>
+                    </div>
+                    <div class="guide-name" data-i18n="guideCivilian">
+                      Found Item Registration form
+                    </div>
+                    <div class="guide-chips">
+                      <span class="chip local"
+                        ><span class="icon-mask" data-icon="info"></span>
+                        <span data-i18n="chipReportFound"
+                          >Report Found Items</span
+                        ></span
+                      >
+                    </div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gCivilian1">
+                      Enter your Name, Mobile number and Address.
+                    </li>
+                    <li data-i18n="gCivilian2">Select the found object.</li>
+                    <li data-i18n="gCivilian3">
+                      Add where and when you found it.
+                    </li>
+                    <li data-i18n="gCivilian4">
+                      Describe unique marks/condition; optionally upload a
+                      photo.
+                    </li>
+                    <li data-i18n-html="gCivilian5">
+                      Choose handover preference and tap
+                      <strong>submit</strong>.
+                    </li>
+                  </ol>
+                  <div class="guide-next">
+                    <div class="next-label" data-i18n="whatNext">
+                      What happens next
+                    </div>
+                    <div class="next-detail" data-i18n="gCivilianNext">
+                      A confirmation is shown on-screen. Staff will guide you to
+                      hand over the item safely as per your preference.
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Tourism Guide -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <span class="icon-mask" data-icon="location"></span>
+                    </div>
+                    <div class="guide-name" data-i18n="guideTourism">
+                      Tourism Guide
+                    </div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gTourism1">
+                      Browse the gallery and tap any place to view details.
+                    </li>
+                    <li data-i18n="gTourism2">
+                      See distance, timings and speciality information.
+                    </li>
+                    <li data-i18n="gTourism3">
+                      Scan the QR code or tap the link to open in Google Maps.
+                    </li>
+                  </ol>
+                </section>
+
+                <!-- Kumari Police Blog Page -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <span class="icon-mask" data-icon="shield"></span>
+                    </div>
+                    <div class="guide-name" data-i18n="guideKumari">
+                      Kumari Police Blog Page
+                    </div>
+                    <div class="guide-chips">
+                      <span class="chip cloud"
+                        ><span class="icon-mask" data-icon="info"></span>
+                        <span data-i18n="chipLivePosts">Live posts</span></span
+                      >
+                    </div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gKumari1">
+                      Read updates and posts from the Kumari Police Blog Page.
+                    </li>
+                    <li data-i18n="gKumari2">
+                      New posts appear automatically when available.
+                    </li>
+                  </ol>
+                </section>
+
+                <!-- Helpline -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <span class="icon-mask" data-icon="headset"></span>
+                    </div>
+                    <div class="guide-name" data-i18n="guideHelpline">
+                      Helpline
+                    </div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gHelpline1">
+                      Opens a dedicated helpline page.
+                    </li>
+                    <li data-i18n="gHelpline2">
+                      Contact and support content will be added here.
+                    </li>
+                  </ol>
+                </section>
+
+                <!-- About -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <span class="icon-mask" data-icon="info"></span>
+                    </div>
+                    <div class="guide-name" data-i18n="guideAbout">About</div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gAbout1">
+                      Learn more about this kiosk application.
+                    </li>
+                  </ol>
+                </section>
+
+                <!-- SOS -->
+                <section class="guide-card">
+                  <div class="guide-header">
+                    <div class="service-icon">
+                      <img src="SOS.png" alt="SOS" class="icon-img" />
+                    </div>
+                    <div class="guide-name" data-i18n="guideSOS">
+                      emergency SOS
+                    </div>
+                    <div class="guide-chips">
+                      <span class="chip alert"
+                        ><span class="icon-mask" data-icon="info"></span>
+                        <span data-i18n="chipEmergency">Emergency</span></span
+                      >
+                    </div>
+                  </div>
+                  <ol class="guide-steps">
+                    <li data-i18n="gSos1">
+                      Use this only in emergencies to quickly access help
+                      information.
+                    </li>
+                  </ol>
+                </section>
+              </div>
+
+              <div
+                class="info-text"
+                id="guide-tip"
+                data-i18n="guideTip"
+                style="opacity: 0.9"
+              >
+                Tip: Use Back to return to the Dashboard. Home returns to
+                language selection.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SOS ===== -->
+      <section id="view-sos" class="view" aria-hidden="true">
+        <div class="header">
+          <div class="title" id="sos-title">SOS</div>
+          <button class="btn back-btn" onclick="App.actions.backToDashboard()">
+            ← Back
+          </button>
+        </div>
+        <div class="main-content">
+          <div class="info-container">
+            <div class="top-controls">
+              <button
+                class="btn ctrl-btn"
+                onclick="App.actions.backToDashboard()"
+              >
+                ← Back
+              </button>
+              <button class="btn ctrl-btn" onclick="App.actions.backToHome()">
+                Home
+              </button>
+            </div>
+            <div class="info-content">
+              <div class="sos-card">
+                <div class="sos-warning" role="alert">
+                  <strong>Warning:</strong>
+                  This SOS is for real emergencies only. False alarms and misuse
+                  are punishable by law and monitored by CCTV.
+                </div>
+                <div class="sos-buzzer-wrap">
+                  <button
+                    id="sos-buzzer"
+                    class="sos-buzzer"
+                    aria-label="Activate SOS alarm"
+                  >
+                    <span class="buzzer-label">SOS</span>
+                  </button>
+                  <div
+                    id="sos-status"
+                    class="sos-status"
+                    aria-live="polite"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== Video Call View (New) ===== -->
+    <div class="view" id="view-videocall" aria-hidden="true">
+      <div class="videocall-container">
+        <div class="video-header">
+          <button
+            class="btn back-btn"
+            onclick="App.controllers['view-videocall'].hangup()"
+          >
+            ← Back
+          </button>
+          <h2 data-i18n="videoCallTitle">Connecting to Officer...</h2>
+          <p data-i18n="videoCallDesc">
+            Please wait, an officer will be connected shortly.
+          </p>
+        </div>
+
+        <div class="video-main">
+          <!-- Main container for both video feeds -->
+          <div id="agora-video-container" class="video-placeholder">
+            <!-- Remote video (officer) will be rendered here -->
+            <div
+              id="remote-video-container"
+              class="video-stream-container"
+            ></div>
+
+            <!-- Local video (kiosk) will be rendered here as a picture-in-picture -->
+            <div
+              id="local-video-container"
+              class="video-stream-container local-preview"
+            ></div>
+
+            <p id="video-status-text" data-i18n="videoStatusWaiting">
+              Waiting for officer to connect...
+            </p>
+          </div>
+        </div>
+
+        <div class="video-footer">
+          <button class="btn-hangup" id="hangup-call-btn" data-i18n="endCall">
+            End Call
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screensaver overlay (auto plays after 1 min on intro page) -->
+    <div id="screensaver" aria-hidden="true">
+      <video
+        id="screensaver-video"
+        preload="auto"
+        loop
+        playsinline
+        webkit-playsinline
+        disablepictureinpicture
+        controlslist="nodownload noplaybackrate"
+      >
+        <source
+          src="WhatsApp Video 2025-11-02 at 2.12.31 PM.mp4"
+          type="video/mp4"
+        />
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </body>
+</html>
+<!-- Disclaimer Modal -->
+<div
+  id="disclaimer-modal"
+  class="disclaimer-overlay"
+  style="display: none"
+  aria-hidden="true"
+  role="dialog"
+  aria-labelledby="disclaimer-title"
+  aria-modal="true"
+>
+  <div class="disclaimer-modal" role="document">
+    <h2 id="disclaimer-title" class="disclaimer-title">
+      Disclaimer & Usage Agreement
+    </h2>
+    <div class="disclaimer-body">
+      <p>
+        This kiosk is an official public service facility of the Kanyakumari
+        District Police. Your interactions (including form submissions and
+        emergency requests) may be monitored, logged and recorded for security,
+        audit and legal purposes.
+      </p>
+      <p>
+        Misuse, false reporting, abusive language or intentional disruption of
+        emergency services is strictly prohibited and punishable under
+        applicable law.
+      </p>
+      <p>
+        Do not enter sensitive personal information beyond what the form
+        requests. By proceeding you confirm that the information you provide is
+        truthful to the best of your knowledge.
+      </p>
+      <p style="font-weight: 700">
+        By continuing you acknowledge and agree to these terms.
+      </p>
+      <div class="agree-row">
+        <input
+          type="checkbox"
+          id="disclaimer-agree"
+          aria-describedby="disclaimer-title"
+        />
+        <label for="disclaimer-agree"
+          >I have read and agree to the above terms.</label
+        >
+      </div>
+      <div class="disclaimer-actions">
+        <button id="disclaimer-cancel" class="btn secondary" type="button">
+          Cancel
+        </button>
+        <button
+          id="disclaimer-continue"
+          class="btn primary"
+          type="button"
+          disabled
+          aria-disabled="true"
+        >
+          Continue
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+{
+  "name": "kumari-kavalan-kiosk-windowed",
+  "version": "1.0.0",
+  "description": "Kumari Kavalan Kiosk Application (Windowed Mode)",
+  "main": "main-windowed.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win --x64",
+    "build-exe": "electron-builder --win portable --x64"
+  },
+  "author": "Irfan",
+  "license": "ISC",
+  "dependencies": {
+    "@sentry/electron": "^7.3.0",
+    "agora-electron-sdk": "^4.5.2",
+    "axios": "^1.2.1",
+    "dotenv": "^17.2.3",
+    "electron-log": "^5.2.0",
+    "electron-store": "^10.1.0",
+    "electron-updater": "^6.6.2",
+    "firebase": "^12.5.0"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.kumari.kavalan.kiosk.windowed",
+    "productName": "Kumari Kavalan Windowed",
+    "files": [
+      "public/**",
+      "main-windowed.js",
+      "preload.js",
+      "config.js",
+      ".env",
+      "src/**",
+      "server.py",
+      "package.json",
+      "kk assistant/**"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "server.py",
+      ".env",
+      "kk assistant/**"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "D:/EXE"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "${productName}-${version}.${ext}",
+      "signAndEditExecutable": false
+    }
+  },
+  "keywords": []
+}

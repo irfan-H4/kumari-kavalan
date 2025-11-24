@@ -1,0 +1,110 @@
+﻿Kumari Kavalan - Full Project Documentation
+Version: 2.0
+Date: 01 September 2025
+Location: Nagercoil, Kanyakumari District
+1. Project Idea: A Digital Bridge
+Kumari Kaavalan (KK) is a smart, accessible digital platform designed to serve as a bridge between the public and the police department in Tamil Nadu. The system will be deployed via a network of physical kiosks in high-traffic public areas, designed to be simple and multilingual to assist both local civilians and tourists.
+Key Objectives:
+* Accessibility: Provide an easy way for the public to file non-emergency complaints and reports without needing a personal phone.
+* Emergency Support: Offer an accessible method for making emergency calls.
+* Inclusivity: Break down language barriers with a live, voice-enabled translation tool supporting Tamil, English, and other regional languages.
+* Guidance: Help users navigate and find essential local facilities.
+* Efficiency: Create a system that is extremely low-cost and requires minimal long-term maintenance, making it a sustainable public service.
+2. Final Architecture: Firebase-Only Serverless Model
+The system is designed as a client-server model using a unified, modern, and cost-effective cloud architecture to ensure scalability and zero maintenance. The core principle is real-time data synchronization.
+A. Foundational Technologies
+* Frontend (Kiosk): A lightweight "thin client" application built with Electron using plain JavaScript, HTML, and CSS.
+* Backend Logic: Cloud Functions for Firebase (written in Python) provide the serverless backend.
+* Real-Time Database: Firebase Realtime Database is used for temporary data storage and for pushing live updates to the police admin panel.
+B. Data & Communication Flow
+1. Kiosk to Backend: The kiosk app sends user data via secure HTTPS requests to a specific Firebase Cloud Function endpoint.
+2. Backend Logic: The Cloud Function is triggered, receives the data, and securely writes it to the Firebase Realtime Database.
+3. Real-Time Sync: The Police Admin Dashboard, which has an active and secure listener on the Firebase database, receives the new data instantly.
+4. Data Deletion: Once a case is resolved, the Admin Dashboard sends a command directly to Firebase to delete the specific record.
+3. Hardware & Software Requirements
+A. Hardware Requirements (Per Kiosk)
+For a reliable, production-ready deployment, the recommended hardware is a Fanless Panel PC.
+* Core Unit: An all-in-one fanless industrial PC with an integrated touchscreen.
+* Processor: Intel Celeron, Atom, or equivalent.
+* RAM: 8GB.
+* Storage: 256GB SSD.
+* Peripherals:
+   * Integrated or external USB Webcam with a built-in microphone.
+   * Integrated or external USB-powered speakers.
+   * GSM Module with a SIM card for internet connectivity and calls.
+B. Software Requirements
+* Kiosk Operating System: A minimal, hardened Linux OS like Ubuntu Core.
+* Kiosk Application Framework: Electron.
+* Cloud Platform: A Firebase Project on the "Spark" (free) plan.
+4. Cost & Maintenance Plan
+A. One-Time Build Cost (Production Hardware)
+This is the upfront capital expenditure to purchase and assemble a single, production-ready kiosk machine.
+Component
+	Description
+	Estimated Cost (INR)
+	Low-Cost Fanless Panel PC
+	15.6-inch integrated touchscreen, Intel Celeron or ARM-based processor.
+	₹20,000 - ₹35,000
+	Webcam & Microphone
+	Quality USB webcam with built-in mic
+	₹2,000 - ₹3,000
+	Speakers
+	Small USB-powered speakers
+	₹500 - ₹1,000
+	GSM Module
+	For internet and calls
+	₹1,500 - ₹2,500
+	Kiosk Enclosure
+	Custom-built, secure case or stand
+	₹5,000 - ₹8,000
+	Total One-Time Cost
+	
+
+	₹29,000 - ₹49,500
+	B. Annual Running Cost (Operational)
+This is the recurring cost to keep a single kiosk operational for one year.
+Service
+	Description
+	Estimated Cost (INR/Year)
+	Firebase Platform
+	Cloud Functions & Realtime Database (within Free "Spark" Plan)
+	~₹0
+	SIM Card Plan
+	Data and call plan for the GSM module
+	₹4,000 - ₹6,000
+	Translation APIs
+	Google/AWS APIs for Speech-to-Text, Translation, Text-to-Speech
+	₹3,000 - ₹7,000
+	Total Annual Cost
+	
+
+	₹7,000 - ₹13,000
+	C. Maintenance Plan
+The serverless architecture is designed for minimal maintenance.
+* Hardware: Quarterly physical inspection and cleaning.
+* Software: No servers to manage. Kiosk and backend code can be updated remotely as needed.
+* Monitoring: The Firebase Console provides all necessary monitoring for database usage, function performance, and errors.
+5. Complete Project Workflow & Development Guide
+Phase I: Setup and Foundation
+1. Create Accounts: Sign up for a free Firebase account and enable billing on the associated Google Cloud project.
+2. Create Project Structure: Set up the local monorepo with directories for apps (kiosk, admin-dashboard) and functions.
+3. Configure Firebase Project: Create a Realtime Database, generate a service account key, and set the database security rules.
+Phase II: Backend Development (Firebase Cloud Functions)
+1. Initialize Firebase Functions: Use the Firebase CLI to initialize a Python-based functions project in the functions/ directory.
+2. Write Backend Logic:
+   * Quick Complaint: An HTTPS-triggered function (handleComplaint) that receives complaint data and writes it to the /complaints path in the Realtime Database.
+   * Emergency Call: A function (initiateCall) that writes call log data to the /calls path and then initiates a call via a VoIP service or GSM module.
+   * Translation: A function (handleTranslation) that orchestrates calls to Speech-to-Text, Translation, and Text-to-Speech APIs, returning the result to the kiosk.
+   * Area Guidance: A function (getNearbyPlaces) that reads location data from a static JSON file and returns it.
+3. Test Locally: Use the Firebase Local Emulator Suite to test the functions before deploying.
+Phase III: Kiosk Application Development
+1. Initialize Electron Project: In the apps/kiosk-app/ directory, set up an Electron project.
+2. Build UI: Create the HTML forms and buttons for all features.
+3. Implement Logic: Write the JavaScript (renderer.js) to:
+   * Handle user input from the forms.
+   * Use the fetch API to send data to the appropriate Firebase Cloud Function endpoint for each feature.
+   * Display responses (e.g., success messages, translated text) to the user.
+Phase IV: Police Admin Dashboard Development
+1. Initialize Web Project: Create a simple HTML and JavaScript project in apps/admin-dashboard/.
+2. Connect to Firebase: Use the Firebase client-side SDK to connect the dashboard to your Firebase project.
+3. Implement Real-Time Display: Write JavaScript to listen for new entries being added to the /complaints, /reports, and /calls paths.

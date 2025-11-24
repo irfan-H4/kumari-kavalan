@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kumari Kavalan - Your Kanyakumari Guide</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f5f5dc 0%, #deb887 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        gap: 30px;
+      }
+
+      .container-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        max-width: 1400px;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .character-image {
+        width: 350px;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        flex-shrink: 0;
+      }
+
+      .video-container {
+        width: 300px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .video-player {
+        width: 100%;
+        height: 400px;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        background: #000;
+        object-fit: cover;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .chat-container {
+        max-width: 1000px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 3px solid rgba(0, 0, 0, 0.8);
+        border-radius: 25px;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 95vh;
+        max-height: 900px;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .chat-header {
+        background: linear-gradient(135deg, #d2b48c 0%, #bc9a6b 100%);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .chat-header h1 {
+        font-size: 28px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .chat-header p {
+        font-size: 15px;
+        opacity: 0.95;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background: #ffd700;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .chat-box {
+        flex: 1;
+        overflow-y: auto;
+        padding: 30px;
+        background: #f7fafc;
+      }
+
+      .chat-box::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .chat-box::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+
+      .chat-box::-webkit-scrollbar-thumb {
+        background: rgba(160, 82, 45, 0.7);
+        border-radius: 4px;
+      }
+
+      .chat-box::-webkit-scrollbar-thumb:hover {
+        background: rgba(139, 69, 19, 0.9);
+      }
+
+      .message {
+        margin-bottom: 20px;
+        display: flex;
+        animation: messageSlide 0.3s ease-out;
+      }
+
+      @keyframes messageSlide {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .user-message {
+        justify-content: flex-end;
+      }
+
+      .bot-message {
+        justify-content: flex-start;
+      }
+
+      .message-content {
+        padding: 16px 22px;
+        border-radius: 20px;
+        max-width: 75%;
+        word-wrap: break-word;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        position: relative;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .user-message .message-content {
+        background: linear-gradient(
+          135deg,
+          rgba(160, 82, 45, 0.95) 0%,
+          rgba(139, 69, 19, 0.95) 100%
+        );
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: white;
+        border-bottom-right-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .bot-message .message-content {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #1e293b;
+        border-bottom-left-radius: 5px;
+        border-left: 4px solid rgba(160, 82, 45, 0.8);
+        border: 1px solid rgba(160, 82, 45, 0.2);
+      }
+
+      .message-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin: 0 12px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .bot-avatar {
+        background-image: url("../assets/police.jpg");
+        background-size: cover;
+        background-position: center center;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .user-avatar {
+        background: linear-gradient(
+          135deg,
+          rgba(245, 158, 11, 0.95) 0%,
+          rgba(217, 119, 6, 0.95) 100%
+        );
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .input-container {
+        display: flex;
+        padding: 20px 25px;
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-top: 2px solid rgba(160, 82, 45, 0.15);
+        gap: 12px;
+        align-items: center;
+      }
+
+      #messageInput {
+        flex-grow: 1;
+        padding: 14px 20px;
+        border: 2px solid rgba(160, 82, 45, 0.3);
+        border-radius: 20px;
+        font-size: 16px;
+        outline: none;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        line-height: 1.4;
+      }
+
+      #messageInput:focus {
+        border-color: rgba(160, 82, 45, 0.8);
+        box-shadow: 0 0 0 4px rgba(160, 82, 45, 0.12);
+        background: rgba(255, 255, 255, 1);
+      }
+
+      button {
+        padding: 14px 28px;
+        background: linear-gradient(
+          135deg,
+          rgba(160, 82, 45, 1) 0%,
+          rgba(139, 69, 19, 1) 100%
+        );
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
+        white-space: nowrap;
+        min-height: 48px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(139, 69, 19, 0.4);
+        background: linear-gradient(
+          135deg,
+          rgba(139, 69, 19, 1) 0%,
+          rgba(101, 67, 33, 1) 100%
+        );
+      }
+
+      button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 8px rgba(139, 69, 19, 0.4);
+      }
+
+      .typing-indicator {
+        display: none;
+        padding: 16px 22px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 20px;
+        border-left: 4px solid rgba(160, 82, 45, 0.8);
+        border: 1px solid rgba(160, 82, 45, 0.2);
+        max-width: 75%;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .typing-indicator span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(160, 82, 45, 0.9);
+        margin: 0 2px;
+        animation: typing 1.4s infinite;
+      }
+
+      .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+        }
+        30% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .quick-replies {
+        display: flex;
+        gap: 12px;
+        padding: 15px 25px;
+        overflow-x: auto;
+        background: rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(160, 82, 45, 0.2);
+      }
+
+      .quick-replies::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .quick-replies::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .quick-replies::-webkit-scrollbar-thumb {
+        background: rgba(160, 82, 45, 0.5);
+        border-radius: 3px;
+      }
+
+      .quick-reply-btn {
+        padding: 12px 24px;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 2px solid rgba(160, 82, 45, 0.6);
+        color: rgba(139, 69, 19, 0.9);
+        border-radius: 20px;
+        cursor: pointer;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .quick-reply-btn:hover {
+        background: linear-gradient(
+          135deg,
+          rgba(160, 82, 45, 0.95) 0%,
+          rgba(139, 69, 19, 0.95) 100%
+        );
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
+      }
+
+      .home-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1000;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #a0522d 0%, #8b4513 100%);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        transition: all 0.3s ease;
+      }
+      .home-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        background: linear-gradient(135deg, #8b4513 0%, #654321 100%);
+      }
+      /* Intro overlay (added for inactivity intro sequence) */
+      /* ===== Intro Splash Page (Police Publicity) - Ultra Premium Design ===== */
+      #view-intro.intro-view {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top left, #fdfbf7, #e8e0d5);
+        overflow: hidden;
+        padding: 0;
+      }
+
+      /* Ensure intro splash disappears when not active */
+      #view-intro.view:not(.active) {
+        display: none !important;
+      }
+
+      /* Animated background elements */
+      #view-intro.intro-view::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(207, 171, 141, 0.1),
+          transparent 60%
+        );
+        animation: rotateBg 60s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      @keyframes rotateBg {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .intro-wrapper {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .intro-content {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      /* LEFT SIDE - Text Content */
+      .intro-left {
+        padding: 60px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        z-index: 2;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.9),
+          rgba(255, 255, 255, 0.6)
+        );
+      }
+
+      .intro-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: rgba(207, 171, 141, 0.15);
+        color: #8a6d50;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        border-radius: 30px;
+        border: 1px solid rgba(207, 171, 141, 0.3);
+        width: fit-content;
+        margin-bottom: 24px;
+        animation: fadeInDown 0.8s ease-out;
+      }
+
+      .badge-icon {
+        font-size: 14px;
+      }
+
+      .intro-heading {
+        font-size: clamp(48px, 5vw, 72px);
+        font-weight: 900;
+        line-height: 1.1;
+        background: linear-gradient(135deg, #2c2c2c 0%, #5a4a3a 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+        letter-spacing: -2px;
+        text-transform: uppercase;
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+      }
+
+      .intro-subtitle {
+        font-size: clamp(20px, 2.5vw, 28px);
+        font-weight: 300;
+        color: #cfab8d;
+        margin: 8px 0 24px 0;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        animation: fadeInUp 0.8s ease-out 0.4s both;
+      }
+
+      .intro-text {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #555;
+        margin-bottom: 32px;
+        max-width: 480px;
+        animation: fadeInUp 0.8s ease-out 0.6s both;
+      }
+
+      .intro-officer {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 24px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(207, 171, 141, 0.2);
+        margin-bottom: 32px;
+        width: fit-content;
+        animation: fadeInUp 0.8s ease-out 0.8s both;
+        transition: transform 0.3s ease;
+      }
+
+      .intro-officer:hover {
+        transform: translateY(-5px);
+      }
+
+      .officer-icon {
+        width: 56px;
+        height: 56px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .officer-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .officer-info {
+        flex: 1;
+      }
+
+      .officer-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #2c2c2c;
+        margin-bottom: 4px;
+      }
+
+      .officer-role {
+        font-size: 14px;
+        font-weight: 600;
+        color: #cfab8d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .officer-location {
+        font-size: 12px;
+        color: #888;
+      }
+
+      .intro-features {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.8s ease-out 1s both;
+      }
+
+      .feature-tag {
+        padding: 8px 16px;
+        background: #fff;
+        color: #555;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 100px;
+        border: 1px solid #eee;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      }
+
+      .intro-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 40px;
+        background: linear-gradient(135deg, #cfab8d, #bfa085);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        border: none;
+        border-radius: 100px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(207, 171, 141, 0.4);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        animation: fadeInUp 0.8s ease-out 1.2s both;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .intro-button::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        transition: 0.5s;
+      }
+
+      .intro-button:hover::after {
+        left: 100%;
+      }
+
+      .intro-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(207, 171, 141, 0.5);
+      }
+
+      .intro-button:active {
+        transform: translateY(0);
+      }
+
+      /* RIGHT SIDE - Full Image Display */
+      .intro-right {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+        clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
+        margin-left: -50px;
+      }
+
+      .intro-right::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.25) 0%,
+          transparent 25%
+        );
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .image-showcase {
+        width: 100%;
+        height: 100%;
+      }
+
+      .showcase-image-hero {
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+
+      .showcase-image-hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        transition: transform 10s ease;
+      }
+
+      .intro-wrapper:hover .showcase-image-hero img {
+        transform: scale(1.05);
+      }
+
+      .showcase-image-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to right,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+      }
+
+      .hero-glow,
+      .hero-particles {
+        display: none;
+      }
+
+      /* Animations */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 1024px) {
+        .intro-content {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+        .intro-right {
+          clip-path: none;
+          margin-left: 0;
+          height: 400px;
+          order: -1; /* Image on top for mobile/tablet */
+        }
+        .intro-left {
+          padding: 40px;
+          align-items: center;
+          text-align: center;
+        }
+        .intro-heading {
+          font-size: 42px;
+        }
+        .intro-text {
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .intro-features {
+          justify-content: center;
+        }
+      }
+
+      /* Chatbot Icon */
+      .chatbot-container {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        z-index: 100;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .chatbot-btn {
+        width: 80px;
+        height: 80px;
+        background: var(--grad-accent);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        border: 4px solid #fff;
+        transition: transform 0.3s ease;
+      }
+
+      .chatbot-btn:hover {
+        transform: scale(1.1);
+      }
+
+      .chatbot-emoji {
+        font-size: 40px;
+      }
+
+      .chatbot-slogan {
+        background: #fff;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        color: var(--text);
+        margin-bottom: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        position: relative;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+
+      .chatbot-slogan::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 6px 6px 0;
+        border-style: solid;
+        border-color: #fff transparent transparent transparent;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateX(-50%) translateY(0px);
+        }
+        50% {
+          transform: translateX(-50%) translateY(-10px);
+        }
+        100% {
+          transform: translateX(-50%) translateY(0px);
+        }
+      }
+
+      /* Optimization for 1920x768 (Ultrawide/Short screens) */
+      @media screen and (max-height: 800px) {
+        /* Force full height and correct layout */
+        #view-intro.intro-view,
+        .intro-wrapper,
+        .intro-content {
+          height: 100vh !important;
+          min-height: 100vh !important;
+          overflow: hidden !important;
+        }
+
+        .intro-content {
+          grid-template-columns: 45% 55% !important;
+          grid-template-rows: 100% !important;
+        }
+
+        /* Reset mobile styles if they leak */
+        .intro-right {
+          height: 100% !important;
+          order: 0 !important; /* Ensure image is on the right */
+          clip-path: none !important; /* Remove diagonal cut for clean split */
+          margin-left: 0 !important; /* Remove overlap */
+          border-left: 1px solid rgba(0, 0, 0, 0.05) !important; /* Subtle separator */
+        }
+
+        .intro-left {
+          padding: 0 60px !important;
+          display: flex !important;
+          flex-direction: column !important;
+          justify-content: center !important;
+          align-items: flex-start !important; /* Align text to left */
+          text-align: left !important;
+          height: 100% !important;
+        }
+
+        /* Typography & Spacing adjustments for 768px height */
+        .intro-badge {
+          margin-bottom: 12px !important;
+          padding: 6px 14px !important;
+          font-size: 11px !important;
+        }
+
+        .intro-heading {
+          font-size: 48px !important;
+          margin-bottom: 8px !important;
+          line-height: 1.1 !important;
+        }
+
+        .intro-subtitle {
+          font-size: 20px !important;
+          margin: 0 0 16px 0 !important;
+          letter-spacing: 3px !important;
+        }
+
+        .intro-text {
+          font-size: 14px !important;
+          line-height: 1.5 !important;
+          margin-bottom: 24px !important;
+          max-width: 90% !important;
+          display: block !important; /* Remove clamping if space allows */
+          -webkit-line-clamp: unset !important;
+          line-clamp: unset !important;
+        }
+
+        .intro-officer {
+          padding: 10px 20px !important;
+          margin-bottom: 24px !important;
+          gap: 14px !important;
+        }
+
+        .officer-icon {
+          width: 48px !important;
+          height: 48px !important;
+          padding: 6px !important;
+        }
+
+        .officer-title {
+          font-size: 16px !important;
+          margin-bottom: 2px !important;
+        }
+
+        .officer-role {
+          font-size: 12px !important;
+        }
+
+        .intro-features {
+          margin-bottom: 30px !important;
+          gap: 10px !important;
+          justify-content: flex-start !important;
+        }
+
+        .feature-tag {
+          padding: 6px 14px !important;
+          font-size: 12px !important;
+        }
+
+        .intro-button {
+          padding: 14px 36px !important;
+          font-size: 15px !important;
+          min-height: auto !important;
+        }
+
+        /* Image adjustments */
+        .showcase-image-hero img {
+          width: 100% !important;
+          height: 100% !important;
+          object-fit: cover !important;
+          object-position: center 20% !important;
+        }
+
+        /* Chatbot positioning */
+        #view-intro .chatbot-container {
+          bottom: 20px !important;
+          left: 22.5% !important; /* Center under left column */
+          transform: translateX(-50%) scale(0.8) !important;
+        }
+      }
+
+      /* OSK Variables & Styles */
+      :root {
+        --bg: #eceedf;
+        --text: #0f0e0e;
+        --text2: #4b4947;
+        --surface: #ffffff;
+        --surface2: #ffffff;
+        --shadow: rgba(15, 14, 14, 0.12);
+        --border: rgba(15, 14, 14, 0.12);
+        --btn-1: #cfab8d;
+        --btn-2: #d9c4b0;
+        --gold-1: var(--btn-1);
+        --grad-header: linear-gradient(
+          135deg,
+          var(--btn-2) 0%,
+          var(--btn-1) 100%
+        );
+        --grad-warm: linear-gradient(
+          135deg,
+          var(--btn-2) 0%,
+          var(--btn-1) 100%
+        );
+      }
+
+      .osk {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--surface);
+        border-top: 2px solid var(--border);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+        z-index: 3000;
+        transform: translateY(0);
+        transition: transform 220ms ease, opacity 220ms ease;
+        font-family: "Segoe UI", sans-serif;
+        max-height: 320px;
+      }
+      .osk-hidden {
+        transform: translateY(102%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .osk-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px;
+        background: var(--grad-header);
+        color: #fff;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+        min-height: 36px;
+      }
+      .osk-header #osk-title {
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        font-size: 12px;
+      }
+      .osk-header #osk-hide {
+        margin-left: auto;
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 11px;
+        transition: all 0.2s ease;
+      }
+      .osk-header #osk-hide:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+      .osk-body {
+        padding: 8px;
+        background: linear-gradient(to bottom, #fafafa, #f5f5f5);
+      }
+      .osk-row {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+      .osk-key {
+        background: linear-gradient(180deg, #ffffff, #f9f9f9);
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 8px 4px;
+        font-weight: 700;
+        color: var(--text);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        user-select: none;
+        touch-action: manipulation;
+        text-align: center;
+        font-size: 16px;
+        transition: all 0.1s ease;
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .osk-key:hover {
+        background: linear-gradient(180deg, #f9f9f9, #f0f0f0);
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+      }
+      .osk-key:active {
+        transform: translateY(1px);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      .osk-key.space {
+        grid-column: span 6;
+        font-size: 14px;
+      }
+      .osk-key.backspace,
+      .osk-key.enter,
+      .osk-key.shift {
+        background: var(--grad-warm);
+        color: #fff;
+        border: 1px solid rgba(160, 82, 45, 0.3);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .osk-key.backspace:hover,
+      .osk-key.enter:hover,
+      .osk-key.shift:hover {
+        background: linear-gradient(135deg, #b8956f 0%, #a67c52 100%);
+      }
+      .osk-key.shift.active {
+        outline: 2px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 0 0 0 3px rgba(160, 82, 45, 0.3);
+      }
+
+      /* OSK Active State Adjustments - Optimized Layout */
+      html.osk-open {
+        overflow: hidden !important;
+      }
+      html.osk-open body {
+        align-items: flex-start !important;
+        padding: 10px 20px 0 20px !important;
+        overflow: hidden !important;
+        height: 100vh !important;
+      }
+      html.osk-open .container-wrapper {
+        align-items: flex-start !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: calc(100vh - 340px) !important;
+        max-height: calc(100vh - 340px) !important;
+        overflow: visible !important;
+      }
+      html.osk-open .video-container {
+        display: flex !important;
+        width: 180px !important;
+        height: 100% !important;
+        max-height: 450px !important;
+        min-height: 280px !important;
+        flex-shrink: 0 !important;
+      }
+      html.osk-open .video-player {
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+      }
+      html.osk-open .character-image {
+        width: 200px !important;
+        height: 100% !important;
+        max-height: 450px !important;
+        min-height: 280px !important;
+        flex-shrink: 0 !important;
+      }
+      html.osk-open .chat-container {
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 320px !important;
+        transition: all 0.3s ease;
+        margin: 0 !important;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 !important;
+      }
+      html.osk-open .chat-header {
+        flex-shrink: 0 !important;
+        padding: 10px 18px !important;
+      }
+      html.osk-open .chat-header h1 {
+        font-size: 18px !important;
+        margin-bottom: 0 !important;
+      }
+      html.osk-open .chat-box {
+        flex: 1 !important;
+        overflow-y: auto !important;
+        min-height: 0 !important;
+        padding: 10px 18px !important;
+      }
+      html.osk-open .quick-replies {
+        flex-shrink: 0 !important;
+        padding: 5px 12px !important;
+        gap: 6px !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+      }
+      html.osk-open .quick-reply-btn {
+        padding: 5px 10px !important;
+        font-size: 11px !important;
+        min-height: auto !important;
+      }
+      html.osk-open .input-container {
+        flex-shrink: 0 !important;
+        position: relative !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+        z-index: 1 !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15) !important;
+        padding: 12px 18px !important;
+        margin: 0 !important;
+        display: flex !important;
+        gap: 12px !important;
+        border-radius: 0 !important;
+        border: none !important;
+        border-top: 2px solid rgba(160, 82, 45, 0.3) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html.osk-open .input-container button {
+        padding: 12px 22px !important;
+        font-size: 14px !important;
+        min-height: 44px !important;
+        font-weight: 700 !important;
+        flex-shrink: 0 !important;
+      }
+      html.osk-open #messageInput {
+        padding: 12px 16px !important;
+        font-size: 15px !important;
+        font-weight: 500 !important;
+        min-height: 44px !important;
+        border: 2px solid rgba(160, 82, 45, 0.4) !important;
+        background: rgba(255, 255, 255, 1) !important;
+        color: #000 !important;
+        border-radius: 12px !important;
+      }
+      html.osk-open .home-btn {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Idle Intro Overlay (hidden by default; shown after 60s inactivity) -->
+    <section
+      id="view-intro"
+      class="view intro-view"
+      aria-hidden="true"
+      role="dialog"
+      aria-label="AI Kumari Kavalan Introduction"
+    >
+      <div class="intro-wrapper" data-dismiss-intro>
+        <div class="intro-content">
+          <!-- Left: Text Content -->
+          <div class="intro-left">
+            <div class="intro-badge" data-dismiss-intro>
+              <span class="badge-icon"></span>
+              <span class="badge-text">Powered by AI</span>
+            </div>
+
+            <h1 class="intro-heading" data-dismiss-intro>
+              AI Kumari<br />Kavalan
+            </h1>
+
+            <p class="intro-subtitle" data-dismiss-intro>Virtual Police</p>
+
+            <p class="intro-text" data-dismiss-intro>
+              Welcome to the future of public safety. Our AI-powered kiosk
+              provides 24/7 assistance for citizen services, emergency
+              reporting, and tourist information.
+            </p>
+
+            <div class="intro-officer" data-dismiss-intro>
+              <div class="officer-icon">
+                <img
+                  src="../../apps/kiosk-app/public/KKLOGO.png"
+                  alt="Kanyakumari Police Logo"
+                />
+              </div>
+              <div class="officer-info">
+                <div class="officer-title">Dr R. Stalin IPS</div>
+                <div class="officer-role">Superintendent of Police</div>
+                <div class="officer-location">Kanyakumari District</div>
+              </div>
+            </div>
+
+            <div class="intro-features" data-dismiss-intro>
+              <div class="feature-tag">24/7 Citizen Services</div>
+              <div class="feature-tag">Emergency Assistance</div>
+              <div class="feature-tag">Tourist Information</div>
+            </div>
+
+            <button class="intro-button" data-dismiss-intro>
+              <span>Tap to Continue</span>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Right: Ultra Hero Image -->
+          <div class="intro-right" data-dismiss-intro>
+            <div class="image-showcase" data-dismiss-intro>
+              <div class="showcase-image-hero" data-dismiss-intro>
+                <img
+                  src="../../apps/kiosk-app/Swipe up page/middle.jpeg"
+                  alt="Dr R. Stalin IPS - Superintendent of Police"
+                />
+                <div class="hero-glow"></div>
+                <div class="hero-particles">
+                  <span class="particle"></span>
+                  <span class="particle"></span>
+                  <span class="particle"></span>
+                  <span class="particle"></span>
+                  <span class="particle"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <a href="../../public/index.html#view-home" class="home-btn">
+      <span></span> Home
+    </a>
+    <div class="container-wrapper">
+      <div class="video-container">
+        <video
+          id="videoPlayer"
+          class="video-player"
+          poster="../assets/police.jpg"
+          muted
+          preload="metadata"
+        >
+          <source src="../assets/start.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+      </div>
+      <div class="chat-container">
+        <div class="chat-header">
+          <h1>Kumari_Kavalan AI <span class="status-indicator"></span></h1>
+        </div>
+        <div class="chat-box" id="chatBox">
+          <div class="typing-indicator" id="typingIndicator">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="quick-replies" id="quickReplies">
+          <button
+            class="quick-reply-btn"
+            onclick="sendQuickReply('Lost something')"
+          >
+            Lost Item
+          </button>
+          <button
+            class="quick-reply-btn"
+            onclick="sendQuickReply('Found something')"
+          >
+            Found Something
+          </button>
+          <button
+            class="quick-reply-btn"
+            onclick="sendQuickReply('Emergency numbers')"
+          >
+            Emergency
+          </button>
+          <button class="quick-reply-btn" onclick="sendQuickReply('Hotels')">
+            Hotels
+          </button>
+          <button
+            class="quick-reply-btn"
+            onclick="sendQuickReply('Sunrise and sunset')"
+          >
+            Sunrise & Sunset
+          </button>
+        </div>
+
+        <div class="input-container">
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="Ask me anything about Kanyakumari..."
+            data-allow="alpha"
+          />
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="hood.js"></script>
+    <script src="osk-ai.js"></script>
+    <script>
+      // AI Page Inactivity Monitor - New Flow: AI (10s) → Home (5s) → Police intro (5s) → Screensaver (interaction) → Police intro (tap) → Home
+      (function () {
+        const AI_TO_HOME_TIMEOUT = 10 * 1000; // 10 seconds: AI page → home
+        const HOME_TO_POLICE_TIMEOUT = 5 * 1000; // 5 seconds: home → police intro
+        const POLICE_TO_SCREENSAVER_TIMEOUT = 5 * 1000; // 5 seconds: police intro → screensaver
+        let lastActivity = Date.now();
+        let checkTimer = null;
+        let activityCount = 0;
+        let isPoliceIntroActive = false;
+        let isScreensaverActive = false;
+        let isOnKioskHome = false;
+        let policeIntroElement = null;
+        let screensaverElement = null;
+        let screensaverVideo = null;
+
+        console.log(
+          "AI Inactivity Monitor: Initialized at",
+          new Date().toLocaleTimeString()
+        );
+        console.log(
+          "AI Inactivity Monitor: AI page (10s) → Home (5s) → Police intro (5s) → Screensaver (hover/tap) → Police intro (tap) → Home"
+        );
+
+        // Create police intro overlay with tap-only detection
+        function createPoliceIntro() {
+          const div = document.createElement("div");
+          div.id = "ai-police-intro";
+          div.style.cssText =
+            "position:fixed;inset:0;z-index:10000;display:none;background:#000;cursor:pointer;touch-action:manipulation;";
+          div.innerHTML = `<img src="../../public/police_intro.png" alt="Police Introduction" style="width:100%;height:100%;object-fit:cover;pointer-events:none;" />`;
+          document.body.appendChild(div);
+
+          // Tap-only detection with ghost touch prevention
+          let touchStartTime = 0;
+          let touchStartPos = { x: 0, y: 0 };
+          const TOUCH_THRESHOLD = 10;
+          const TAP_THRESHOLD = 300;
+
+          const handleTouchStart = (e) => {
+            if (isPoliceIntroActive) {
+              touchStartTime = Date.now();
+              const touch = e.touches ? e.touches[0] : e;
+              touchStartPos = { x: touch.clientX, y: touch.clientY };
+            }
+          };
+
+          const handleTouchEnd = (e) => {
+            if (!isPoliceIntroActive) return;
+
+            const touchEndTime = Date.now();
+            const touch = e.changedTouches ? e.changedTouches[0] : e;
+            const touchEndPos = { x: touch.clientX, y: touch.clientY };
+
+            const deltaX = Math.abs(touchEndPos.x - touchStartPos.x);
+            const deltaY = Math.abs(touchEndPos.y - touchStartPos.y);
+            const duration = touchEndTime - touchStartTime;
+
+            if (
+              duration < TAP_THRESHOLD &&
+              deltaX < TOUCH_THRESHOLD &&
+              deltaY < TOUCH_THRESHOLD
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log(
+                "AI Inactivity Monitor: Police intro tapped (valid), going to kiosk home"
+              );
+              window.location.href = "../../public/index.html#view-home";
+            } else {
+              console.log(
+                "AI Inactivity Monitor: Invalid tap detected - ignoring (ghost/double tap prevention)"
+              );
+            }
+          };
+
+          div.addEventListener("touchstart", handleTouchStart, {
+            capture: true,
+            passive: true,
+          });
+          div.addEventListener("touchend", handleTouchEnd, { capture: true });
+          div.addEventListener("mousedown", handleTouchStart, {
+            capture: true,
+          });
+          div.addEventListener("mouseup", handleTouchEnd, { capture: true });
+
+          // Block hover/mousemove from triggering anything
+          div.addEventListener(
+            "mousemove",
+            (e) => {
+              if (isPoliceIntroActive) {
+                e.stopPropagation();
+                // Don't dismiss on hover
+              }
+            },
+            { capture: true, passive: true }
+          );
+
+          console.log(
+            "AI Inactivity Monitor: Police intro overlay created with tap-only detection"
+          );
+
+          return div;
+        }
+
+        // Create screensaver overlay
+        function createScreensaver() {
+          const div = document.createElement("div");
+          div.id = "ai-screensaver";
+          div.style.cssText =
+            "position:fixed;inset:0;z-index:9999;display:none;background:#000;";
+          div.innerHTML = `<video id="ai-screensaver-video" preload="auto" loop muted playsinline style="width:100%;height:100%;object-fit:cover;">
+            <source src="../../public/WhatsApp Video 2025-11-02 at 2.12.31 PM.mp4" type="video/mp4" />
+          </video>`;
+          document.body.appendChild(div);
+
+          // Handle screensaver hover/touch to show police intro
+          const dismissScreensaver = (e) => {
+            if (isScreensaverActive) {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log(
+                "AI Inactivity Monitor: Screensaver interaction, showing police intro"
+              );
+              hideScreensaver();
+              showPoliceIntro();
+              lastActivity = Date.now();
+            }
+          };
+
+          // Capture phase to intercept before it reaches other elements
+          // Use mousemove for hover detection
+          div.addEventListener("mousemove", dismissScreensaver, {
+            capture: true,
+            passive: true,
+          });
+          div.addEventListener("touchstart", dismissScreensaver, {
+            capture: true,
+          });
+          div.addEventListener("touchend", dismissScreensaver, {
+            capture: true,
+          });
+          div.addEventListener("click", dismissScreensaver, { capture: true });
+          div.addEventListener("mousedown", dismissScreensaver, {
+            capture: true,
+          });
+
+          return div;
+        }
+
+        policeIntroElement = createPoliceIntro();
+        screensaverElement = createScreensaver();
+        screensaverVideo = document.getElementById("ai-screensaver-video");
+
+        function showPoliceIntro() {
+          if (isPoliceIntroActive) return;
+          console.log("AI Inactivity Monitor: Showing police intro");
+          isPoliceIntroActive = true;
+          policeIntroElement.style.display = "block";
+
+          // Reset activity and start timer for Stage 3 (police intro → screensaver after 5s)
+          lastActivity = Date.now();
+
+          // Check every 2 seconds if we need to transition to screensaver
+          const policeIntroTimer = setInterval(() => {
+            if (!isPoliceIntroActive) {
+              clearInterval(policeIntroTimer);
+              return;
+            }
+
+            const now = Date.now();
+            const idle = now - lastActivity;
+
+            // Stage 3: If on police intro for 5 seconds, show screensaver
+            if (idle >= POLICE_TO_SCREENSAVER_TIMEOUT) {
+              console.log(
+                "AI Inactivity Monitor: Police intro timeout after 5s, showing screensaver"
+              );
+              clearInterval(policeIntroTimer);
+              hidePoliceIntro();
+              showScreensaver();
+            }
+          }, 2000);
+        }
+
+        function hidePoliceIntro() {
+          if (!isPoliceIntroActive) return;
+          console.log("AI Inactivity Monitor: Hiding police intro");
+          isPoliceIntroActive = false;
+          policeIntroElement.style.display = "none";
+        }
+
+        function showScreensaver() {
+          if (isScreensaverActive) return;
+          console.log("AI Inactivity Monitor: Showing screensaver");
+          isScreensaverActive = true;
+          screensaverElement.style.display = "block";
+          if (screensaverVideo) {
+            screensaverVideo.currentTime = 0;
+            screensaverVideo
+              .play()
+              .catch((err) => console.warn("Screensaver play failed:", err));
+          }
+        }
+
+        function hideScreensaver() {
+          if (!isScreensaverActive) return;
+          console.log("AI Inactivity Monitor: Hiding screensaver");
+          isScreensaverActive = false;
+          screensaverElement.style.display = "none";
+          if (screensaverVideo) {
+            screensaverVideo.pause();
+            screensaverVideo.currentTime = 0;
+          }
+        }
+
+        // Track activity
+        function resetActivity() {
+          lastActivity = Date.now();
+          activityCount++;
+          if (activityCount % 20 === 0) {
+            console.log(
+              "AI Inactivity Monitor: Activity detected, count:",
+              activityCount
+            );
+          }
+          // Hide screensaver on activity
+          if (isScreensaverActive) {
+            hideScreensaver();
+          }
+        }
+
+        // Activity event listeners with capture phase
+        [
+          "mousedown",
+          "mousemove",
+          "keydown",
+          "touchstart",
+          "scroll",
+          "click",
+        ].forEach((ev) => {
+          document.addEventListener(ev, resetActivity, { passive: true });
+        });
+
+        // Detect if we're on kiosk home page
+        function checkIfOnKioskHome() {
+          // Check if current page is kiosk home (not AI page)
+          const currentUrl = window.location.href;
+          isOnKioskHome = currentUrl.includes("public/index.html");
+          return isOnKioskHome;
+        }
+
+        // Check inactivity every 2 seconds
+        checkTimer = setInterval(() => {
+          const now = Date.now();
+          const idle = now - lastActivity;
+
+          // If police intro overlay is active, do nothing (handled in showPoliceIntro timer)
+          if (isPoliceIntroActive) return;
+
+          // If screensaver is active, wait for user interaction (no timeout)
+          if (isScreensaverActive) return;
+
+          // Check if we're on kiosk home
+          checkIfOnKioskHome();
+
+          // Stage 2: If on kiosk home and idle for 5s, show police intro
+          if (isOnKioskHome && idle >= HOME_TO_POLICE_TIMEOUT) {
+            console.log(
+              "AI Inactivity Monitor: Idle for 5s on home, showing police intro"
+            );
+            showPoliceIntro();
+            return;
+          }
+
+          // Stage 1: If on AI page and idle for 10s, go to kiosk home
+          if (!isOnKioskHome && idle >= AI_TO_HOME_TIMEOUT) {
+            console.log(
+              "AI Inactivity Monitor: Idle for 10s on AI page, going to kiosk home"
+            );
+            window.location.href = "../../public/index.html#view-home";
+          }
+        }, 2000);
+
+        console.log("AI Inactivity Monitor: Monitoring started");
+      })();
+    </script>
+  </body>
+</html>

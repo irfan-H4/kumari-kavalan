@@ -1,0 +1,4 @@
+﻿node_modules/
+.DS_Stor
+apps/kiosk-app/release/
+apps/kiosk-app/dist/

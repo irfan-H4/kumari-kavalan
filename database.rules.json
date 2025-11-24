@@ -1,0 +1,209 @@
+{
+  "rules": {
+    "complaints": {
+      ".read": true,
+      "$complaintId": {
+        ".write": "!data.exists() && newData.child('username').exists() && newData.child('mobile').exists() && newData.child('timestamp').exists()",
+        ".validate": "newData.hasChildren(['username', 'mobile', 'address', 'missingObject', 'details', 'timestamp'])",
+        "username": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "mobile": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{10}$/)"
+        },
+        "address": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+        },
+        "missingObject": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "details": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
+        },
+        "timestamp": {
+          ".validate": "newData.isString()"
+        },
+        "language": {
+          ".validate": "newData.isString() && (newData.val() == 'english' || newData.val() == 'tamil' || newData.val() == 'hindi' || newData.val() == 'malayalam' || newData.val() == 'kannada' || newData.val() == 'telugu')"
+        },
+        "sourceForm": {
+          ".validate": "newData.isString() && (newData.val() == 'missing' || newData.val() == 'talk' || newData.val() == 'civilian')"
+        },
+        "kioskId": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+        },
+        "status": {
+          ".validate": "newData.isString()"
+        },
+        "routingFallbackFrom": {
+          ".validate": "newData.isString()"
+        },
+        "extras": {
+          ".validate": "newData.hasChildren()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      },
+      "_init": {
+        ".write": true,
+        ".validate": "newData.val() == true"
+      }
+    },
+    "onetimetalk": {
+      ".read": "auth != null",
+      "$talkId": {
+        ".write": "!data.exists() && newData.child('username').exists() && newData.child('mobile').exists() && newData.child('timestamp').exists()",
+        ".validate": "newData.hasChildren(['username', 'mobile', 'address', 'missingObject', 'details', 'timestamp'])",
+        "username": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "mobile": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{10}$/)"
+        },
+        "address": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+        },
+        "missingObject": {
+          ".validate": "newData.isString()"
+        },
+        "details": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
+        },
+        "timestamp": {
+          ".validate": "newData.isString()"
+        },
+        "language": {
+          ".validate": "newData.isString()"
+        },
+        "sourceForm": {
+          ".validate": "newData.isString() && newData.val() == 'talk'"
+        },
+        "extras": {
+          ".validate": "newData.hasChildren()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      },
+      "_init": {
+        ".write": true,
+        ".validate": "newData.val() == true"
+      }
+    },
+    "goodcivilian": {
+      ".read": true,
+      "$civilianId": {
+        ".write": "!data.exists() && newData.child('username').exists() && newData.child('mobile').exists() && newData.child('timestamp').exists()",
+        ".validate": "newData.hasChildren(['username', 'mobile', 'address', 'missingObject', 'details', 'timestamp'])",
+        "username": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "mobile": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{10}$/)"
+        },
+        "address": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+        },
+        "missingObject": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "details": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
+        },
+        "timestamp": {
+          ".validate": "newData.isString()"
+        },
+        "language": {
+          ".validate": "newData.isString()"
+        },
+        "sourceForm": {
+          ".validate": "newData.isString() && newData.val() == 'civilian'"
+        },
+        "extras": {
+          ".validate": "newData.hasChildren()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      },
+      "_init": {
+        ".write": true,
+        ".validate": "newData.val() == true"
+      }
+    },
+    "sos_alerts": {
+      ".read": true,
+      "$alertId": {
+        ".write": "!data.exists() && newData.child('timestamp').exists()",
+        ".validate": "newData.hasChildren(['kioskId', 'timestamp'])",
+        "kioskId": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() || newData.val() == null"
+        },
+        "createdAt": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "kumariPosts": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "videoSessions": {
+      ".read": "auth != null",
+      "$sessionId": {
+        ".write": "auth != null || (!data.exists() && newData.child('kioskId').exists())",
+        ".validate": "newData.hasChildren(['kioskId', 'status', 'timestamp'])",
+        "kioskId": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() == 'waiting' || newData.val() == 'accepted' || newData.val() == 'active' || newData.val() == 'ended')"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber()"
+        },
+        "acceptedBy": {
+          ".validate": "newData.isString()"
+        },
+        "channelName": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "kiosks": {
+      ".read": "auth != null",
+      "$kioskId": {
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['location', 'status', 'lastSeen'])",
+        "location": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() == 'online' || newData.val() == 'offline' || newData.val() == 'maintenance')"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "users": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    ".read": false,
+    ".write": false
+  }
+}

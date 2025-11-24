@@ -1,0 +1,27 @@
+// Preload script for Electron kiosk app
+// Securely exposes IPC methods to renderer process
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+console.log("Preload script loaded");
+
+// Expose secure API to renderer process
+contextBridge.exposeInMainWorld('electronAPI', {
+  // Get Firebase configuration securely from main process
+  getFirebaseConfig: () => ipcRenderer.invoke('get-firebase-config'),
+  
+  // Get kiosk ID (without exposing auth token)
+  getKioskId: () => ipcRenderer.invoke('get-kiosk-id'),
+  
+  // Validate kiosk token (server-side validation)
+  validateKioskToken: (token) => ipcRenderer.invoke('validate-kiosk-token', token),
+  
+  // Electron/Node version info
+  versions: {
+    electron: process.versions.electron,
+    node: process.versions.node,
+    chrome: process.versions.chrome
+  }
+});
+
+console.log("Secure API exposed to renderer");

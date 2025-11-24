@@ -1313,8 +1313,9 @@
             ← Back
           </button>
         </div>
-        <div class="main-content">
-          <div class="form-container">
+        <div class="main-content" style="position: relative;">
+          <!-- Blurred Background Content -->
+          <div class="form-container" style="filter: blur(8px); pointer-events: none; user-select: none;">
             <div class="top-controls">
               <button
                 class="btn ctrl-btn"
@@ -1435,6 +1436,71 @@
         <div class="success-message" id="ot-success">
           Call request submitted successfully!<br />You will receive a call
           shortly.
+        </div>
+
+        <!-- Under Development Dialog -->
+        <div style="
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: white;
+          padding: 40px 50px;
+          border-radius: 16px;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+          z-index: 1000;
+          text-align: center;
+          max-width: 500px;
+          width: 90%;
+        ">
+          <div style="
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+          ">
+            🚧
+          </div>
+          <h2 style="
+            margin: 0 0 16px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+          ">
+            Under Development
+          </h2>
+          <p style="
+            margin: 0 0 24px;
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+          ">
+            This feature is under development and will be released in future updates.
+          </p>
+          <button 
+            onclick="App.actions.backToDashboard()"
+            style="
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: white;
+              border: none;
+              padding: 12px 32px;
+              border-radius: 8px;
+              font-size: 16px;
+              font-weight: 600;
+              cursor: pointer;
+              transition: transform 0.2s;
+            "
+            onmouseover="this.style.transform='scale(1.05)'"
+            onmouseout="this.style.transform='scale(1)'"
+          >
+            Go Back to Dashboard
+          </button>
         </div>
       </section>
 

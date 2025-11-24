@@ -2,24 +2,3 @@
 .DS_Store
 apps/kiosk-app/release/
 apps/kiosk-app/dist/
-
-# Large video files
-*.mp4
-*.avi
-*.mov
-*.mkv
-*.flv
-*.wmv
-*.webm
-
-# Large media files
-*.zip
-*.rar
-*.7z
-*.tar.gz
-*.iso
-
-# Prevent large files (>100MB)
-apps/**/public/*.mp4
-apps/**/public/*.avi
-apps/**/public/*.mov

@@ -14,7 +14,8 @@
     "navigation": "../assets/navigation.mp4",
     "thanks": "../assets/thanks.mp4",
     "machine": "../assets/machine.mp4",
-    "mobile": "../assets/mobile.mp4"
+    "mobile": "../assets/mobile.mp4",
+    "devsharik": "../assets/devsharik.mp4"
   },
   
   "videoTriggers": {

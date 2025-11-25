@@ -3704,34 +3704,50 @@ App.controllers["view-kumari"] = {
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           for (const p of posts) {
             const card = document.createElement("article");
+            
+            // Check if description contains base64 image data
+            const isImageData = p.description && p.description.startsWith('data:image');
+            
             // Add text-only class if no image
-            card.className = p.imageUrl
+            card.className = isImageData
               ? "profile-card"
               : "profile-card text-only";
 
-            // Sanitize and prepare the description HTML content
-            // The description now contains rich HTML from the Quill WYSIWYG editor
-            let descriptionHTML = p.description || "";
+            if (isImageData) {
+              // Display as image - title first, then image
+              card.innerHTML = `
+                <div class="profile-info">
+                  <div class="profile-title">${p.title || "Untitled"}</div>
+                </div>
+                <div class="profile-photo">
+                  <img src="${p.description}" alt="${p.title || "Post image"}" />
+                </div>`;
+            } else {
+              // Display as HTML content (legacy posts)
+              // Sanitize and prepare the description HTML content
+              let descriptionHTML = p.description || "";
 
-            // Basic XSS protection: Remove dangerous tags and attributes
-            descriptionHTML = descriptionHTML
-              .replace(/<script[^>]*>.*?<\/script>/gi, "")
-              .replace(/<iframe[^>]*>.*?<\/iframe>/gi, "")
-              .replace(/on\w+\s*=\s*["'][^"']*["']/gi, "")
-              .replace(/javascript:/gi, "");
+              // Basic XSS protection: Remove dangerous tags and attributes
+              descriptionHTML = descriptionHTML
+                .replace(/<script[^>]*>.*?<\/script>/gi, "")
+                .replace(/<iframe[^>]*>.*?<\/iframe>/gi, "")
+                .replace(/on\w+\s*=\s*["'][^"']*["']/gi, "")
+                .replace(/javascript:/gi, "");
 
-            card.innerHTML = `
-            ${
-              p.imageUrl
-                ? `<div class="profile-photo">
-                    <img src="${p.imageUrl}" alt="${p.title || "Post image"}" />
-                   </div>`
-                : ""
+              card.innerHTML = `
+                ${
+                  p.imageUrl
+                    ? `<div class="profile-photo">
+                        <img src="${p.imageUrl}" alt="${p.title || "Post image"}" />
+                       </div>`
+                    : ""
+                }
+                <div class="profile-info">
+                  <div class="profile-title">${p.title || "Untitled"}</div>
+                  <div class="profile-description blog-content">${descriptionHTML}</div>
+                </div>`;
             }
-            <div class="profile-info">
-              <div class="profile-title">${p.title || "Untitled"}</div>
-              <div class="profile-description blog-content">${descriptionHTML}</div>
-            </div>`;
+            
             listEl.appendChild(card);
           }
         },

@@ -301,24 +301,92 @@ let conversationHistory = [];
 async function sendMessage(context = null) {
   const message = messageInput.value.trim();
   if (!message) return;
-
-  // Pre-validate: Check for nonsense/gibberish (3+ repeated chars or very short random text)
-  const isNonsense =
-    /^(.)\1{2,}$/.test(message) || // "uuu", "aaa", etc.
-    (/^[a-z]{1,4}$/i.test(message) &&
-      !/^(hi|hey|hello|yes|no|ok|bye|help|sos|hotel|lost|found|beach|temple|food|taxi|bus|train|time|map|call|police|emergency)$/i.test(
-        message
-      ));
-
-  if (isNonsense) {
+  const lowerMsg = message.toLowerCase();
+  // Special 'devjp' trigger (case-insensitive)
+  if (lowerMsg === 'devjp') {
     addMessage("user", message);
     messageInput.value = "";
-    addMessage(
-      "bot",
-      "⚠️ That question doesn't match our services. Try selecting a valid option.\n\nI can help you with:\n• Tourist information\n• Hotels & accommodation\n• Emergency contacts\n• Lost & found items\n• Monuments & beaches\n• Transport & directions"
-    );
+    playVideo('devpeter');
+    addMessage("bot", "Joshua Peter is the Leader of this Kioski project.");
     return;
   }
+  // Special 'devss' trigger (case-insensitive)
+  if (lowerMsg === 'devss') {
+    addMessage("user", message);
+    messageInput.value = "";
+    playVideo('devsharik');
+    addMessage("bot", "Sharik is Designer and Software tester in this kiosk project.");
+    return;
+  }
+  // Lost item handling (case-insensitive)
+  const lostItems = ["mobile", "phone", "wallet", "passport", "bag", "id card", "camera", "laptop", "watch", "key", "keys"];
+  const lostMsg = lowerMsg.match(/lost|missing|left|forgot|forget/);
+  const foundLostItem = lostItems.find(item => lowerMsg.includes(item));
+  if (lostMsg) {
+    addMessage("user", message);
+    messageInput.value = "";
+    if (foundLostItem) {
+      let instructions = "Don't worry, the police will help you find your " + foundLostItem + ". Please go to the nearest police help desk or use the 'Missing Complaint' feature on this kiosk. Provide details about your " + foundLostItem + " and your contact number. Police will assist you further.";
+      addMessage("bot", instructions);
+    } else {
+      addMessage("bot", "Don't worry, the police will help you find it. What did you lose?");
+    }
+    return;
+  }
+
+  // Friendly words allowed (case-insensitive)
+  const friendlyWords = ["bro", "dude", "buddy", "mate", "pal"];
+  function isGibberish(text) {
+    const t = text.toLowerCase();
+    if (friendlyWords.some(w => t.includes(w))) return false;
+    if (t.length < 3) return true;
+    if (!/[aeiou]/.test(t)) return true;
+    if (/^[^a-zA-Z]+$/.test(t)) return true;
+    if (/^(.)\1{2,}$/.test(t)) return true;
+    return false;
+  }
+
+  if (isGibberish(message)) {
+    addMessage("user", message);
+    messageInput.value = "";
+    addMessage("bot", "I'm an AI assistant, I can't understand that.");
+    return;
+  }
+
+  // Friendly words: respond positively (case-insensitive)
+  if (friendlyWords.some(w => lowerMsg.includes(w))) {
+    addMessage("user", message);
+    messageInput.value = "";
+    addMessage("bot", `Hey ${message}, how can I help you today?`);
+    return;
+  }
+
+  // Kanyakumari info logic with typo handling (case-insensitive)
+  const kanyakumariBrief = "Kanyakumari is the southernmost tip of mainland India, where three seas meet: the Bay of Bengal, Arabian Sea, and Indian Ocean. It's famous for its beautiful sunrise, historic monuments, and cultural diversity.";
+  const kanyakumariMore = "Name meaning: Devi Kanya Kumari - The Unmarried Girl.\nThree seas confluence.\nPopulation: 61% Christian, 33% Hindu, 5% Muslim.\nHistorical significance: Sangam period, Ptolemy, Marco Polo.\nMonuments: Thiruvalluvar Statue, Vivekananda Rock Memorial, Gandhi Memorial Mandapam, Tsunami Memorial Park, Kamarajar Mani Mantapa.";
+  const kanyakumariVariants = [
+    "kanyakumari", "kaniyakumari", "kk", "kanyakuamri", "kanyakumri", "kanyakumary", "kanyakumri", "kanykumari"
+  ];
+  const matchesKanyakumari = kanyakumariVariants.some(v => lowerMsg.includes(v));
+  if (!window.lastKanyakumariAsked) window.lastKanyakumariAsked = false;
+
+  if (matchesKanyakumari || lowerMsg.includes("about kanyakumari") || lowerMsg.includes("tell me about kanyakumari")) {
+    addMessage("user", message);
+    messageInput.value = "";
+    addMessage("bot", `${kanyakumariBrief}<br>Do you want to know more? Reply 'yes' for more details.`);
+    window.lastKanyakumariAsked = true;
+    return;
+  }
+
+  // If user says yes after Kanyakumari info (case-insensitive)
+  if (window.lastKanyakumariAsked && (/^yes$|^yuh$|^ya$|^yep$|^sure$|^ok$|^yeah$/i.test(lowerMsg))) {
+    addMessage("user", message);
+    messageInput.value = "";
+    addMessage("bot", kanyakumariMore);
+    window.lastKanyakumariAsked = false;
+    return;
+  }
+  if (window.lastKanyakumariAsked) window.lastKanyakumariAsked = false;
 
   // Play context-appropriate video
   playContextVideo(message);
@@ -658,6 +726,24 @@ messageInput.addEventListener("keypress", function (e) {
 // Initialize app on page load
 window.addEventListener("DOMContentLoaded", async () => {
   console.log("Page loaded, starting initialization...");
+  // Robust send button listener using MutationObserver
+  function attachSendButtonListener() {
+    const sendButton = document.getElementById("sendButton");
+    if (sendButton && !sendButton._listenerAttached) {
+      sendButton.addEventListener("click", function () {
+        sendMessage();
+      });
+      sendButton._listenerAttached = true;
+      console.log("Send button listener attached.");
+    }
+  }
+  // Initial attempt
+  attachSendButtonListener();
+  // Observe DOM for dynamic button rendering
+  const observer = new MutationObserver(() => {
+    attachSendButtonListener();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
   console.log("Video element found:", !!videoPlayer);
   console.log("Video element src:", videoPlayer.src);
   console.log("Video element poster:", videoPlayer.poster);

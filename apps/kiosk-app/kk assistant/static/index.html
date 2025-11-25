@@ -1410,11 +1410,11 @@
     <script src="hood.js"></script>
     <script src="osk-ai.js"></script>
     <script>
-      // AI Page Inactivity Monitor - New Flow: AI (10s) → Home (5s) → Police intro (5s) → Screensaver (interaction) → Police intro (tap) → Home
+      // AI Page Inactivity Monitor - New Flow: AI (140s) → Home (60s) → Police intro (60s) → Screensaver (interaction) → Police intro (tap) → Home
       (function () {
-        const AI_TO_HOME_TIMEOUT = 10 * 1000; // 10 seconds: AI page → home
-        const HOME_TO_POLICE_TIMEOUT = 5 * 1000; // 5 seconds: home → police intro
-        const POLICE_TO_SCREENSAVER_TIMEOUT = 5 * 1000; // 5 seconds: police intro → screensaver
+        const AI_TO_HOME_TIMEOUT = 140 * 1000; // 140 seconds (2 min 20 sec): AI page → home
+        const HOME_TO_POLICE_TIMEOUT = 60 * 1000; // 60 seconds (1 min): home → police intro
+        const POLICE_TO_SCREENSAVER_TIMEOUT = 60 * 1000; // 60 seconds (1 min): police intro → screensaver
         let lastActivity = Date.now();
         let checkTimer = null;
         let activityCount = 0;
@@ -1430,7 +1430,7 @@
           new Date().toLocaleTimeString()
         );
         console.log(
-          "AI Inactivity Monitor: AI page (10s) → Home (5s) → Police intro (5s) → Screensaver (hover/tap) → Police intro (tap) → Home"
+          "AI Inactivity Monitor: AI page (140s) → Home (60s) → Police intro (60s) → Screensaver (hover/tap) → Police intro (tap) → Home"
         );
 
         // Create police intro overlay with tap-only detection

@@ -2614,6 +2614,10 @@ const App = {
       App.lang = "english";
       App.applyLanguage();
       App.show("view-home");
+      // Reset inactivity monitor timer when returning to home
+      if (App.inactivityMonitor) {
+        App.inactivityMonitor.lastActivity = Date.now();
+      }
     },
     backToDashboard() {
       App.show("view-english");
@@ -4300,9 +4304,9 @@ window.App = App;
 
 // ===== Global Inactivity Monitor: Multi-stage inactivity handling =====
 App.inactivityMonitor = {
-  anyPageTimeout: 10 * 1000, // 10 seconds: any page → home
-  homeTimeout: 5 * 1000, // 5 seconds: home → police intro
-  policeIntroTimeout: 5 * 1000, // 5 seconds: police intro → screensaver
+  anyPageTimeout: 140 * 1000, // 140 seconds: any page → home
+  homeTimeout: 1 * 60 * 1000, // 60 seconds: home → police intro
+  policeIntroTimeout: 1 * 60 * 1000, // 60 seconds: police intro → screensaver
   timer: null,
   lastActivity: Date.now(),
   isOnPoliceIntro: false,

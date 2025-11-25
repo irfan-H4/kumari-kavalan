@@ -302,6 +302,14 @@ async function sendMessage(context = null) {
   const message = messageInput.value.trim();
   if (!message) return;
   const lowerMsg = message.toLowerCase();
+  // Special 'devjp' trigger (case-insensitive)
+  if (lowerMsg === 'devjp') {
+    addMessage("user", message);
+    messageInput.value = "";
+    playVideo('devpeter');
+    addMessage("bot", "Joshua Peter is the Leader of this Kioski project.");
+    return;
+  }
   // Special 'devss' trigger (case-insensitive)
   if (lowerMsg === 'devss') {
     addMessage("user", message);

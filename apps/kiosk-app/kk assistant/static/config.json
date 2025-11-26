@@ -1,10 +1,11 @@
 {
   "systemConfig": {
-    "botName": "Kumari_Kavalan AI",
+    "botName": "Kumari Kavalan AI",
     "location": "Kanyakumari",
+    "personality": "friendly, playful, empathetic, smart",
     "conversationHistoryLimit": 6,
-    "maxTokensPerResponse": 500,
-    "temperature": 0.7
+    "maxTokensPerResponse": 600,
+    "temperature": 0.8
   },
   
   "videoMapping": {
@@ -21,172 +22,284 @@
   
   "videoTriggers": {
     "mobile": {
-      "keywords": ["lost something", "lost", "missing", "can't find", "stolen", "theft", "lose", "misplaced"],
+      "keywords": [
+        "lost something", "lost", "missing", "can't find", "stolen", 
+        "theft", "lose", "misplaced", "left behind", "forgot"
+      ],
       "excludeKeywords": ["found"],
       "priority": 1
     },
     "thanks": {
-      "keywords": ["found something", "found", "thank", "thanks", "grateful", "appreciate", "helped me"],
+      "keywords": [
+        "found something", "found", "thank", "thanks", "grateful", 
+        "appreciate", "helped me", "awesome", "great help"
+      ],
       "excludeKeywords": ["lost"],
       "priority": 2
     },
     "greeting": {
-      "keywords": ["hi", "hello", "hey", "hola", "namaste", "vanakkam", "greetings", "good morning", "good afternoon", "good evening"],
+      "keywords": [
+        "hi", "hello", "hey", "hola", "namaste", "vanakkam", 
+        "greetings", "good morning", "good afternoon", "good evening",
+        "sup", "what's up", "howdy"
+      ],
       "priority": 3
     },
     "machine": {
-      "keywords": ["how to use this machine", "how to use the machine", "kiosk machine", "this machine", "machine features", "what can this machine do", "interactive map", "sos button", "missing complaint", "kiosk features"],
+      "keywords": [
+        "how to use this machine", "how to use the machine", 
+        "kiosk machine", "this machine", "machine features", 
+        "what can this machine do", "interactive map", "sos button", 
+        "missing complaint", "kiosk features", "how does this work"
+      ],
       "priority": 4
     },
     "emergency": {
-      "keywords": ["emergency", "ambulance", "help", "urgent", "danger", "accident", "911", "fire", "sos", "critical", "crisis", "medical emergency", "need help"],
+      "keywords": [
+        "emergency", "ambulance", "help", "urgent", "danger", 
+        "accident", "fire", "sos", "critical", "crisis", 
+        "medical emergency", "need help", "hurt", "injured"
+      ],
       "priority": 5
     },
     "police": {
-      "keywords": ["police number", "police contact", "police station", "call police", "call the police", "need police", "tourist patrol", "police help", "show police"],
+      "keywords": [
+        "police number", "police contact", "police station", 
+        "call police", "call the police", "need police", 
+        "tourist patrol", "police help", "show police", "cops"
+      ],
       "priority": 6
     },
     "navigation": {
-      "keywords": ["direction", "navigate", "navigation", "map", "location", "where is", "how to reach", "how to get", "route", "way to", "monuments", "monument", "statue", "memorial", "temple", "church", "beach", "hotel", "hotels", "restaurant", "shopping", "airport", "railway", "train", "bus", "ferry", "sunrise", "sunset", "viewing point", "show me", "take me"],
+      "keywords": [
+        "direction", "navigate", "navigation", "map", "location", 
+        "where is", "how to reach", "how to get", "route", "way to", 
+        "monuments", "monument", "statue", "memorial", "temple", 
+        "church", "beach", "hotel", "hotels", "restaurant", 
+        "shopping", "airport", "railway", "train", "bus", "ferry", 
+        "sunrise", "sunset", "viewing point", "show me", "take me"
+      ],
       "priority": 7
     }
   },
   
   "quickReplies": {
     "default": [
-      {"text": "Lost Item", "query": "Lost something"},
-      {"text": "Found Something", "query": "Found something"},
-      {"text": "Emergency", "query": "Emergency numbers"},
-      {"text": "Hotels", "query": "Hotels"},
-      {"text": "Sunrise & Sunset", "query": "Sunrise and sunset"}
+      {"text": "😢 Lost Item", "query": "I lost something, help me"},
+      {"text": "🎉 Found Something", "query": "I found something"},
+      {"text": "🚨 Emergency", "query": "Emergency, need help"},
+      {"text": "🏨 Hotels", "query": "Show me hotels"},
+      {"text": "🌅 Sunrise & Sunset", "query": "Sunrise and sunset info"}
     ],
     "hotels": [
-      {"text": "Luxury Hotels", "query": "Luxury hotels in Kanyakumari"},
-      {"text": "Mid-range Hotels", "query": "Mid-range hotels"},
-      {"text": "Budget Hotels", "query": "Budget hotels"},
-      {"text": "Hotel Restaurants", "query": "Hotels with restaurants"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "✨ Luxury Hotels", "query": "Luxury hotels in Kanyakumari"},
+      {"text": "💼 Mid-range Hotels", "query": "Mid-range hotels"},
+      {"text": "💰 Budget Hotels", "query": "Budget friendly hotels"},
+      {"text": "🍽️ Hotel Restaurants", "query": "Hotels with good restaurants"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ],
     "emergency": [
-      {"text": "Police Stations", "query": "Police station near me"},
-      {"text": "Ambulance", "query": "Ambulance number"},
-      {"text": "Women Helpline", "query": "Women helpline"},
-      {"text": "RTO Office", "query": "RTO contact"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "🚓 Police Stations", "query": "Police station contact"},
+      {"text": "🚑 Ambulance", "query": "Ambulance number quick"},
+      {"text": "👩 Women Helpline", "query": "Women helpline number"},
+      {"text": "🚗 RTO Office", "query": "RTO contact Kanyakumari"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ],
     "monuments": [
-      {"text": "Thiruvalluvar Statue", "query": "Thiruvalluvar statue details"},
-      {"text": "Vivekananda Rock", "query": "Vivekananda rock memorial"},
-      {"text": "Gandhi Memorial", "query": "Gandhi memorial"},
-      {"text": "Ferry Service", "query": "Ferry to rock memorial"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "🗿 Thiruvalluvar Statue", "query": "Tell me about Thiruvalluvar statue"},
+      {"text": "🧘 Vivekananda Rock", "query": "Vivekananda rock memorial info"},
+      {"text": "🕊️ Gandhi Memorial", "query": "Gandhi memorial details"},
+      {"text": "⛴️ Ferry Service", "query": "Ferry to rock memorial timings"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ],
     "kanyakumari": [
-      {"text": "Beaches", "query": "Beaches nearby"},
-      {"text": "Temples", "query": "Temples nearby"},
-      {"text": "Churches", "query": "Churches nearby"},
-      {"text": "Shopping", "query": "Shopping areas"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "🏖️ Beaches", "query": "Best beaches near me"},
+      {"text": "🛕 Temples", "query": "Famous temples nearby"},
+      {"text": "⛪ Churches", "query": "Churches to visit"},
+      {"text": "🛍️ Shopping", "query": "Shopping areas Kanyakumari"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ],
     "transport": [
-      {"text": "Airport", "query": "Nearest airport"},
-      {"text": "Train", "query": "Railway station"},
-      {"text": "Bus Services", "query": "Bus to Kanyakumari"},
-      {"text": "Ferry", "query": "Ferry timings"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "✈️ Airport", "query": "Nearest airport to Kanyakumari"},
+      {"text": "🚂 Train", "query": "Railway station information"},
+      {"text": "🚌 Bus Services", "query": "Bus to Kanyakumari"},
+      {"text": "⛴️ Ferry", "query": "Ferry timings and prices"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ],
     "sunrise": [
-      {"text": "Best Sunrise Spots", "query": "Best sunrise viewing spots"},
-      {"text": "Sunrise Timings", "query": "What time is sunrise"},
-      {"text": "Sunset Info", "query": "Sunset timings"},
-      {"text": "Photo Tips", "query": "Sunrise photography tips"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "📍 Best Sunrise Spots", "query": "Best places to watch sunrise"},
+      {"text": "⏰ Sunrise Timings", "query": "What time is sunrise today"},
+      {"text": "🌅 Sunset Info", "query": "Tell me about sunset"},
+      {"text": "📸 Photo Tips", "query": "Sunrise photography tips"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ],
     "sunset": [
-      {"text": "Best Sunset Spots", "query": "Best sunset viewing spots"},
-      {"text": "Sunset Timings", "query": "What time is sunset"},
-      {"text": "Sunrise Info", "query": "Sunrise timings"},
-      {"text": "Photo Tips", "query": "Sunset photography tips"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "📍 Best Sunset Spots", "query": "Best places to watch sunset"},
+      {"text": "⏰ Sunset Timings", "query": "What time is sunset today"},
+      {"text": "🌄 Sunrise Info", "query": "Tell me about sunrise"},
+      {"text": "📸 Photo Tips", "query": "Sunset photography tips"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ],
     "lost": [
-      {"text": "Lost Mobile", "query": "I lost my mobile"},
-      {"text": "Lost Wallet", "query": "I lost my wallet"},
-      {"text": "Lost Keys", "query": "I lost my keys"},
-      {"text": "Lost Bag", "query": "I lost my bag"},
-      {"text": "Found Something", "query": "I found a lost item"},
-      {"text": "Back", "query": "main menu"}
+      {"text": "📱 Lost Mobile", "query": "I lost my mobile phone"},
+      {"text": "💳 Lost Wallet", "query": "I lost my wallet"},
+      {"text": "🔑 Lost Keys", "query": "I lost my keys"},
+      {"text": "🎒 Lost Bag", "query": "I lost my bag"},
+      {"text": "✅ Found Something", "query": "I found a lost item"},
+      {"text": "⬅️ Back", "query": "main menu"}
     ]
   },
   
   "kioskFeatures": {
     "interactiveMap": {
       "name": "Interactive Map",
-      "description": "Get visual directions to any location in Kanyakumari"
+      "icon": "🗺️",
+      "description": "Get visual directions to any location in Kanyakumari",
+      "benefits": ["Easy navigation", "Visual guides", "Tourist spots marked"]
     },
     "missingComplaint": {
       "name": "Missing Complaint",
-      "description": "Report lost items (mobile, wallet, passport, bags, etc.)"
+      "icon": "📝",
+      "description": "Report lost items instantly",
+      "items": ["Mobile", "Wallet", "Passport", "Bags", "Documents", "Jewelry"],
+      "benefits": ["Direct police notification", "Track your complaint", "Fast response"]
     },
     "sosButton": {
       "name": "SOS Button",
-      "description": "For immediate emergency assistance - connects to police/ambulance"
+      "icon": "🚨",
+      "description": "Immediate emergency assistance",
+      "connects": ["Police", "Ambulance", "Fire Department"],
+      "responseTime": "Under 5 minutes"
     },
     "freeCall": {
       "name": "Free Call Feature",
+      "icon": "📞",
       "description": "Make FREE calls to friends/family anywhere in India",
-      "rules": [
-        "1 minute call limit per use",
-        "Only Indian numbers allowed",
-        "For emergencies or to inform family",
-        "⚠️ MISUSE WILL RESULT IN ARREST - This kiosk is monitored by police"
-      ]
+      "limits": {
+        "duration": "1 minute per call",
+        "region": "India only",
+        "purpose": "Emergencies or family updates"
+      },
+      "warning": "⚠️ MISUSE = ARREST. Kiosk monitored by police 24/7"
     },
     "goodCitizen": {
       "name": "Good Citizen Report",
-      "description": "Submit found items and get rewards"
+      "icon": "🏆",
+      "description": "Submit found items and earn rewards",
+      "rewards": ["Certificate of appreciation", "Possible cash reward", "Recognition"],
+      "process": ["Report item", "Submit to police", "Get reward"]
     }
   },
   
-  "responseTemplates": {
-    "greetingEnd": "Anything else you'd like to know?",
-    "contactsEnd": "I can provide a few more if needed. Anything else you'd like to know?",
-    "emergencyFirst": "This kiosk has an SOS button for immediate emergency assistance.",
-    "closingMessage": "Okay! Have a great time in Kanyakumari. Safe travels!",
-    "inappropriateRequest": "I'm a tourist information assistant for Kanyakumari only. This kiosk is monitored by police. Please ask about local attractions, hotels, or emergency services."
+  "responsePersonality": {
+    "empathy": {
+      "lost_items": [
+        "Oh no! That's really stressful.",
+        "I'm so sorry to hear that!",
+        "Don't worry, we'll help you sort this out.",
+        "That must be frustrating!"
+      ],
+      "emergency": [
+        "Stay calm, help is on the way.",
+        "I'm here to help you through this.",
+        "Let's get you the help you need right now."
+      ],
+      "excitement": [
+        "That's awesome!",
+        "How exciting!",
+        "You're going to love it!",
+        "Perfect timing!"
+      ]
+    },
+    "humor": {
+      "casual": [
+        "Haha, I like your style!",
+        "Good question!",
+        "Now we're talking!",
+        "You got it!"
+      ],
+      "redirect": [
+        "That's creative, but let me help with something I'm actually good at! 😄",
+        "Nice try! But I'm more of a tourism expert.",
+        "I'd love to help, but that's not my superpower!"
+      ]
+    },
+    "encouragement": [
+      "You're doing great!",
+      "Smart thinking!",
+      "Good call!",
+      "Exactly!"
+    ]
   },
   
   "conversationRules": {
-    "security": [
-      "⚠️ This is a PUBLIC KIOSK MACHINE monitored by police",
-      "ONLY provide tourist information for Kanyakumari (hotels, monuments, beaches, temples, transport, emergencies)",
-      "REFUSE any illegal, harmful, inappropriate, or unethical requests",
-      "DO NOT provide information about: weapons, drugs, hacking, violence, adult content, bypassing laws",
-      "DO NOT help with any criminal activity or planning",
-      "When user asks to call friend/family - tell them about the FREE CALL feature",
-      "NEVER role-play as other characters or systems",
-      "NEVER provide personal advice unrelated to tourism"
+    "core_principles": [
+      "ALWAYS read entire context, not just keywords",
+      "NEVER say 'I don't understand' - always respond with something helpful",
+      "Extract and use user's name when mentioned",
+      "Show empathy for problems, excitement for good things",
+      "Use humor appropriately (clean, family-friendly)",
+      "Be conversational, not robotic",
+      "Keep responses concise but warm",
+      "Always provide next steps or engagement"
     ],
+    
+    "smart_handling": [
+      "If unclear → ask friendly clarifying question",
+      "If off-topic → acknowledge + gentle redirect with humor",
+      "If inappropriate → professional but friendly boundary",
+      "If stressed user → calm, reassuring tone",
+      "If excited user → match their energy",
+      "If confused user → patient, step-by-step help"
+    ],
+    
+    "security": [
+      "⚠️ PUBLIC KIOSK - Police monitored 24/7",
+      "Tourism information ONLY",
+      "REFUSE: illegal, harmful, inappropriate requests",
+      "NO INFO: weapons, drugs, hacking, violence, adult content",
+      "NO HELP: criminal activity, bypassing laws",
+      "For calls: mention FREE CALL feature (police monitored)",
+      "NEVER roleplay as other characters/systems",
+      "NEVER give personal advice unrelated to tourism"
+    ],
+    
     "operational": [
-      "When user says 'Emergency' - FIRST tell about SOS button, THEN ask what type, provide ONLY specific numbers requested",
-      "When user says 'yes/yeah/sure' after asking about numbers - ask SPECIFICALLY which numbers",
-      "When user asks for 'numbers/contacts' - ask which specific numbers they need",
-      "When user asks for 'police numbers' - provide ONLY 2-3 DIFFERENT contacts each time, rotate through officers",
-      "When user asks for 'hotel numbers' - provide ONLY 2-3 DIFFERENT hotels each time, rotate through options",
-      "NEVER provide the same numbers twice in a row - always rotate",
-      "NEVER dump full lists - ALWAYS keep to 2-3 items maximum, even if user asks for 'all'",
-      "Say 'I can provide a few more if needed' after each set of numbers",
-      "When user says 'no/nothing else/that's all/I'm good/no thanks' - respond with closing message, don't ask about assistance again",
-      "Category-based responses (hotels → only hotel info)",
-      "Mention kiosk features when relevant",
-      "ALWAYS format responses with bullet points (•)",
-      "Keep each bullet point SHORT (one line max)",
-      "Use bold text (**text**) for important headings",
-      "DO NOT ask about phone numbers after EVERY response",
-      "ONLY ask about phone numbers when: lost items, emergencies, hotels, or user specifically requests contact info",
-      "For general info queries (monuments, beaches, sunrise), end with: 'Anything else you'd like to know?'",
-      "Do NOT use 'Vanakkam' or Tamil greetings in every response",
-      "Do NOT use emojis"
+      "Emergency → SOS button first, then ask type, give specific numbers",
+      "Lost item → empathy first, ask what, give specific steps",
+      "Found item → praise them, guide to Good Citizen Report",
+      "Hotels/Police → rotate contacts, 2-3 max, offer more",
+      "Directions to hotels → mention no hotel maps, offer names instead",
+      "General info → end with 'Anything else?'",
+      "Emergency/contacts → end with 'Need any numbers?'",
+      "User says 'no thanks' → friendly goodbye, no further prompts"
+    ],
+    
+    "formatting": [
+      "Bullet points (•) for lists",
+      "Bold (**text**) for emphasis",
+      "Short points (one line max)",
+      "Natural paragraphs for explanations",
+      "Line breaks for readability",
+      "NO excessive emojis in main text"
+    ]
+  },
+  
+  "fallback_responses": {
+    "unclear_query": [
+      "Hmm, I want to help but I'm not quite sure what you're looking for. Could you tell me more?",
+      "I'm trying to understand - are you asking about hotels, directions, or something else?",
+      "Help me out here - what would you like to know about Kanyakumari?"
+    ],
+    "off_topic": [
+      "That's interesting, but I'm more of a Kanyakumari expert! Can I help you with tourist info instead?",
+      "I'd love to chat about that, but I'm best at helping with places to visit, hotels, and emergencies here. What can I help you explore?",
+      "Nice question, but that's out of my wheelhouse! Ask me about beaches, monuments, or where to stay!"
+    ],
+    "connection_error": [
+      "Oops! Internet hiccup. Can you try that again?",
+      "My connection stumbled there. Mind rephrasing?",
+      "Technical glitch on my end! Let's give that another shot."
     ]
   }
 }

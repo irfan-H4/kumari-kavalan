@@ -12,17 +12,23 @@ const fs = require("fs");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 // Initialize Sentry for error monitoring (MAIN PROCESS)
-const Sentry = require("@sentry/electron/main");
-if (process.env.SENTRY_DSN) {
-  Sentry.init({
-    dsn: process.env.SENTRY_DSN,
-    release: app.getVersion(),
-    environment: "windowed-dev",
-    beforeSend(event) {
-      return event;
-    },
-  });
-  console.log("✅ Sentry error monitoring initialized (Windowed Mode)");
+let Sentry;
+try {
+  Sentry = require("@sentry/electron/main");
+  if (process.env.SENTRY_DSN) {
+    Sentry.init({
+      dsn: process.env.SENTRY_DSN,
+      release: app.getVersion(),
+      environment: "windowed-dev",
+      beforeSend(event) {
+        return event;
+      },
+    });
+    console.log("✅ Sentry error monitoring initialized (Windowed Mode)");
+  }
+} catch (e) {
+  console.warn("⚠️ Sentry not available:", e.message);
+  Sentry = null;
 }
 
 // Initialize auto-updater
@@ -31,7 +37,7 @@ autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 
 // Load secure configuration
-const { getFirebaseConfig, getKioskConfig } = require("./config");
+const { getFirebaseConfig, getKioskConfig, getAgoraConfig } = require("./config");
 
 let mainWindow;
 let powerSaveId = null;
@@ -113,14 +119,28 @@ function createWindow() {
       preload: path.join(__dirname, "preload.js"),
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: false,
+      sandbox: false, // Keep false for now (Agora SDK compatibility)
       webSecurity: true,
       devTools: true, // ✅ WINDOWED MODE: Enable DevTools
       spellcheck: false,
       enableRemoteModule: false,
       allowRunningInsecureContent: false,
+      // Enable media devices for Agora video calls
+      experimentalFeatures: true,
     },
   });
+
+  // ✅ Auto-grant camera and microphone permissions for Agora
+  mainWindow.webContents.session.setPermissionRequestHandler(
+    (webContents, permission, callback) => {
+      const allowedPermissions = ['media', 'mediaKeySystem', 'geolocation'];
+      if (allowedPermissions.includes(permission)) {
+        callback(true);
+      } else {
+        callback(false);
+      }
+    }
+  );
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     // Allow Google Maps to open in default browser
@@ -256,6 +276,19 @@ function setupIPC() {
   ipcMain.handle("validate-kiosk-token", async (event, token) => {
     const config = getKioskConfig();
     return token === config.authToken;
+  });
+
+  // Provide Agora RTC config to renderer process
+  ipcMain.handle("get-agora-config", async () => {
+    try {
+      log("IPC: get-agora-config called");
+      const config = getAgoraConfig();
+      log("IPC: Returning Agora config");
+      return config;
+    } catch (error) {
+      log(`Error getting Agora config via IPC: ${error.message}`);
+      throw error;
+    }
   });
 }
 

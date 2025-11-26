@@ -13,6 +13,9 @@
     <!-- ✅ SECURE: Load Firebase config from main process via IPC -->
     <script src="secure-firebase-init.js" defer></script>
     
+    <!-- Agora Web SDK for video calls -->
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.0.js"></script>
+    
     <link rel="stylesheet" href="styles.css" />
 
     <!-- Emergency Caller - MSG91 Voice API Integration -->
@@ -3066,12 +3069,12 @@
     </div>
 
     <!-- ===== Video Call View (New) ===== -->
-    <div class="view" id="view-videocall" aria-hidden="true">
+    <section id="view-videocall" class="view" aria-hidden="true">
       <div class="videocall-container">
         <div class="video-header">
           <button
             class="btn back-btn"
-            onclick="App.controllers['view-videocall'].hangup()"
+            onclick="App.controllers['view-videocall']?.hangup()"
           >
             ← Back
           </button>
@@ -3108,6 +3111,7 @@
           </button>
         </div>
       </div>
+    </section>
     </div>
 
     <!-- Screensaver overlay (auto plays after 1 min on intro page) -->

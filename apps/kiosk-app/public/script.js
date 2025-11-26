@@ -3815,15 +3815,17 @@ App.controllers["view-sos"] = {
   },
 };
 
-// ===== Video Call Controller (New) =====
+// ===== Video Call Controller (Agora Web SDK Implementation) =====
 App.controllers["view-videocall"] = {
   complaintId: null,
-  agoraEngine: null,
+  agoraClient: null, // Agora Web SDK client
+  localVideoTrack: null,
+  localAudioTrack: null,
   localUid: 0,
   isJoined: false,
-  // Prevent recursive hangup calls caused by navigation
-  hangingUp: false,
+  hangingUp: false, // Prevent recursive hangup calls
   complaintListener: null,
+  collection: null, // 'complaints', 'onetimetalk', or 'goodcivilian'
 
   setStatus(key) {
     try {
@@ -3839,147 +3841,103 @@ App.controllers["view-videocall"] = {
 
   init() {
     console.log("Video Call view loaded");
+    
+    // Bind hangup button
     document
       .getElementById("hangup-call-btn")
       ?.addEventListener("click", () => this.hangup());
 
-    // Initialize Agora Engine for Electron
-    console.log("Checking for window.require:", typeof window.require);
-    if (window.require) {
+    // Initialize Agora Web SDK (AgoraRTC)
+    console.log("Checking for AgoraRTC:", typeof window.AgoraRTC);
+    
+    if (typeof window.AgoraRTC !== 'undefined') {
       try {
-        console.log("Attempting to load agora-electron-sdk...");
-        const AgoraRtcEngine = window.require("agora-electron-sdk").default;
-        console.log("AgoraRtcEngine loaded:", typeof AgoraRtcEngine);
+        console.log("✅ Agora Web SDK loaded");
+        
+        // Create Agora client
+        this.agoraClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+        console.log("✅ Agora client created");
 
-        const APP_ID = "d2baa05b0a56435283a5f13d91c646c3"; // Updated Agora App ID
-        console.log("Creating new AgoraRtcEngine instance...");
-        this.agoraEngine = new AgoraRtcEngine();
-        console.log("Initializing with APP_ID:", APP_ID);
+        // Register event handlers
+        this.agoraClient.on("user-published", async (user, mediaType) => {
+          console.log(`👤 Remote user published: ${user.uid}, mediaType: ${mediaType}`);
+          
+          // Subscribe to remote user
+          await this.agoraClient.subscribe(user, mediaType);
+          console.log("✅ Subscribed to remote user");
 
-        // Initialize the engine first (use context object for v4.x)
-        const initResult = this.agoraEngine.initialize({ appId: APP_ID });
-        console.log("Initialize result:", initResult);
-
-        // Register event handlers using registerEventHandler
-        this.agoraEngine.registerEventHandler({
-          onJoinChannelSuccess: (connection, elapsed) => {
-            this.localUid = connection.localUid || 0;
-            console.log(
-              `✅ Kiosk joined Agora channel "${connection.channelId}" as UID ${connection.localUid}`
-            );
-            this.isJoined = true;
-            this.setStatus("videoStatusWaiting");
-          },
-          onError: (err, msg) => {
-            console.error("❌ Agora error:", err, msg);
-          },
-          onUserJoined: (connection, remoteUid, elapsed) => {
-            console.log(
-              `👤 Remote user (officer) joined with UID: ${remoteUid}`
-            );
-            const remoteVideoContainer = document.getElementById(
-              "remote-video-container"
-            );
-            if (remoteVideoContainer && this.agoraEngine) {
-              // setupRemoteVideo requires a canvas configuration object for v4.x
-              const canvas = {
-                uid: remoteUid,
-                view: remoteVideoContainer,
-                renderMode: 1, // RENDER_MODE_HIDDEN (1) or RENDER_MODE_FIT (2)
-                mirrorMode: 0,
-                channelId: connection.channelId || "kumari_call",
-              };
-              try {
-                this.agoraEngine.setupRemoteVideo(canvas);
-                console.log(
-                  "✅ Remote video setup complete for UID:",
-                  remoteUid
-                );
-              } catch (e) {
-                console.error("❌ setupRemoteVideo error:", e);
-              }
+          if (mediaType === "video") {
+            const remoteVideoContainer = document.getElementById("remote-video-container");
+            if (remoteVideoContainer) {
+              // Play remote video
+              user.videoTrack.play(remoteVideoContainer);
+              console.log("✅ Remote video playing");
+              
               this.setStatus("videoStatusConnected");
+              
               const statusEl = document.getElementById("video-status-text");
               statusEl?.classList.add("status-connected");
-              // Add mic indicator if not present
+              
+              // Add mic indicator
               let mic = document.getElementById("video-mic-indicator");
               if (!mic) {
                 mic = document.createElement("div");
                 mic.id = "video-mic-indicator";
                 mic.className = "mic-indicator";
-                const micText =
-                  App && typeof App.t === "function"
-                    ? App.t("videoStatusMicHint")
-                    : "Mic active";
-                mic.innerHTML =
-                  '<span class="mic-icon">🎤</span> <span class="mic-text">' +
-                  micText +
-                  "</span>";
-                const container = document.getElementById(
-                  "agora-video-container"
-                );
+                const micText = App && typeof App.t === "function" 
+                  ? App.t("videoStatusMicHint") 
+                  : "Mic active";
+                mic.innerHTML = `<span class="mic-icon">🎤</span> <span class="mic-text">${micText}</span>`;
+                
+                const container = document.getElementById("agora-video-container");
                 container?.appendChild(mic);
               }
             }
-          },
-          // Fallback hooks used by some SDK builds
-          onFirstRemoteVideoFrame: (
-            connection,
-            remoteUid,
-            width,
-            height,
-            elapsed
-          ) => {
-            console.log("onFirstRemoteVideoFrame", remoteUid, width, height);
-            this.setStatus("videoStatusConnected");
-          },
-          onRemoteVideoStateChanged: (
-            connection,
-            remoteUid,
-            state,
-            reason,
-            elapsed
-          ) => {
-            console.log("onRemoteVideoStateChanged", remoteUid, state, reason);
-            if (state === 2 || state === 3) {
-              // Decoding/Playing
-              this.setStatus("videoStatusConnected");
-            }
-          },
-          onUserOffline: (connection, remoteUid, reason) => {
-            console.log(
-              `👋 Remote user (officer) with UID: ${remoteUid} left the call. Reason: ${reason}`
-            );
-            // When officer disconnects, refresh complaint form state and go home
-            this.hangup({ refreshComplaints: true });
-          },
+          }
+
+          if (mediaType === "audio") {
+            user.audioTrack.play();
+            console.log("✅ Remote audio playing");
+          }
         });
 
-        console.log("✅ Agora Electron SDK initialized successfully!");
+        this.agoraClient.on("user-unpublished", (user, mediaType) => {
+          console.log(`👋 Remote user unpublished: ${user.uid}, mediaType: ${mediaType}`);
+          if (mediaType === "video") {
+            const remoteVideoContainer = document.getElementById("remote-video-container");
+            if (remoteVideoContainer) {
+              remoteVideoContainer.innerHTML = "";
+            }
+          }
+        });
+
+        this.agoraClient.on("user-left", (user) => {
+          console.log(`👋 Remote user left: ${user.uid}`);
+          this.hangup({ refreshComplaints: true });
+        });
+
+        console.log("✅ Agora Web SDK initialized successfully!");
       } catch (e) {
-        console.error("❌ Failed to initialize Agora Electron SDK:", e);
+        console.error("❌ Failed to initialize Agora Web SDK:", e);
         console.error("Error stack:", e.stack);
-        console.warn(
-          "Video call feature is not available. Please run the app using 'npm start' in Electron."
-        );
       }
     } else {
-      console.warn(
-        "❌ window.require is not available - app must run in Electron environment."
-      );
-      console.warn(
-        "Agora Electron SDK not found. Video call will not work in a standard browser."
-      );
-      console.warn("Please run: npm start");
+      console.error("❌ AgoraRTC not found! Make sure the Agora Web SDK script is loaded in index.html");
     }
   },
 
+  /**
+   * Wait for officer to accept the complaint before starting video call
+   * @param {string} complaintId - The Firebase key for the complaint
+   * @param {string} collection - Database collection ('complaints', 'onetimetalk', 'goodcivilian')
+   */
   waitForAcceptance(complaintId, collection = "complaints") {
     if (!complaintId) return;
+    
     this.complaintId = complaintId;
     this.collection = collection;
 
-    // Show a waiting screen immediately after complaint submission
+    // Show waiting screen immediately after complaint submission
     App.show("view-videocall");
     document.getElementById("video-status-text").textContent =
       "Your complaint has been sent. Waiting for an officer to connect...";
@@ -3988,12 +3946,12 @@ App.controllers["view-videocall"] = {
     // Listen on the specific record for the 'acceptedBy' field
     const path = `${this.collection}/${this.complaintId}`;
     const complaintRef = firebase.database().ref(path);
+    
     this.complaintListener = complaintRef.on("value", (snapshot) => {
       const data = snapshot.val();
       if (data && data.acceptedBy) {
-        console.log(
-          `Complaint ${this.complaintId} was accepted by officer ${data.acceptedBy}`
-        );
+        console.log(`Complaint ${this.complaintId} was accepted by officer ${data.acceptedBy}`);
+        
         // Officer accepted, stop listening and start the call
         complaintRef.off("value", this.complaintListener);
         this.startCall();
@@ -4001,54 +3959,54 @@ App.controllers["view-videocall"] = {
     });
   },
 
-  startCall() {
+  /**
+   * Start the actual video call using Agora
+   */
+  async startCall() {
     console.log("startCall() called");
-    console.log("agoraEngine exists:", !!this.agoraEngine);
+    console.log("agoraClient exists:", !!this.agoraClient);
 
-    if (!this.agoraEngine) {
-      console.error("❌ Agora engine not initialized!");
-      alert("Video call cannot be started. Agora engine not initialized.");
+    if (!this.agoraClient) {
+      console.error("❌ Agora client not initialized!");
+      alert("Video call cannot be started. Agora client not initialized.");
       this.hangup();
       return;
     }
 
     try {
-      document.getElementById("video-status-text").textContent =
-        "Connecting to video call...";
-      // Use the complaint/report id as the channel so RN can join the same
+      document.getElementById("video-status-text").textContent = "Connecting to video call...";
+      
+      // Agora credentials (replace with your actual App ID)
+      const APP_ID = "d2baa05b0a56435283a5f13d91c646c3";
       const CHANNEL_NAME = this.complaintId || "kumari_call";
-      const TOKEN = null;
+      const TOKEN = null; // No token for testing (use token server in production)
 
-      console.log("Setting channel profile to LIVE_BROADCASTING...");
-      // Set channel profile and client role for broadcasting
-      this.agoraEngine.setChannelProfile(1); // 1 = LIVE_BROADCASTING
+      console.log(`Joining Agora channel: ${CHANNEL_NAME}`);
+      
+      // Join the channel
+      this.localUid = await this.agoraClient.join(APP_ID, CHANNEL_NAME, TOKEN, null);
+      console.log(`✅ Joined channel as UID: ${this.localUid}`);
+      this.isJoined = true;
+      this.setStatus("videoStatusWaiting");
 
-      console.log("Setting client role to BROADCASTER...");
-      this.agoraEngine.setClientRole(1); // 1 = BROADCASTER
+      // Create local video and audio tracks
+      console.log("Creating local camera and microphone tracks...");
+      [this.localAudioTrack, this.localVideoTrack] = 
+        await AgoraRTC.createMicrophoneAndCameraTracks();
+      console.log("✅ Local tracks created");
 
-      console.log("Enabling video...");
-      this.agoraEngine.enableVideo();
+      // Play local video in the container (Picture-in-Picture)
+      const localVideoContainer = document.getElementById("local-video-container");
+      if (localVideoContainer && this.localVideoTrack) {
+        this.localVideoTrack.play(localVideoContainer);
+        console.log("✅ Local video playing");
+      }
 
-      console.log("Enabling audio...");
-      this.agoraEngine.enableAudio(); // Enable audio to hear the officer
+      // Publish local tracks to the channel
+      console.log("Publishing local tracks...");
+      await this.agoraClient.publish([this.localAudioTrack, this.localVideoTrack]);
+      console.log("✅ Local tracks published - waiting for officer to join");
 
-      console.log("Starting preview...");
-      this.agoraEngine.startPreview();
-
-      // The kiosk needs to render its own video.
-      const localVideoContainer = document.getElementById(
-        "local-video-container"
-      );
-      console.log("Setting up local video...");
-      this.agoraEngine.setupLocalVideo(localVideoContainer);
-
-      // Event handlers were already registered in init() using registerEventHandler
-      // Just join the channel now
-      console.log(`Joining channel: ${CHANNEL_NAME}`);
-      // For v4.x, joinChannel signature is (token, channelId, uid [, options])
-      const joinResult = this.agoraEngine.joinChannel(TOKEN, CHANNEL_NAME, 0);
-      console.log("Join channel result:", joinResult);
-      console.log("✅ Join channel request sent");
     } catch (error) {
       console.error("❌ Error in startCall():", error);
       console.error("Error stack:", error.stack);
@@ -4057,19 +4015,21 @@ App.controllers["view-videocall"] = {
     }
   },
 
-  hangup(opts = {}) {
-    if (this.hangingUp) return; // guard
+  /**
+   * Hang up and clean up all resources
+   * @param {Object} opts - Options (refreshComplaints: boolean)
+   */
+  async hangup(opts = {}) {
+    if (this.hangingUp) return; // Prevent recursive calls
     this.hangingUp = true;
 
     console.log("🔴 Hangup called - cleaning up video call");
 
-    // Stop listening to acceptance
+    // Stop listening to acceptance updates
     if (this.complaintId && this.complaintListener) {
       try {
         const coll = this.collection || "complaints";
-        const complaintRef = firebase
-          .database()
-          .ref(`${coll}/${this.complaintId}`);
+        const complaintRef = firebase.database().ref(`${coll}/${this.complaintId}`);
         complaintRef.off("value", this.complaintListener);
         this.complaintListener = null;
       } catch (e) {
@@ -4077,37 +4037,45 @@ App.controllers["view-videocall"] = {
       }
     }
 
-    if (this.agoraEngine && this.isJoined) {
-      // Clean up video views to prevent them from persisting
-      // In Agora Electron SDK v4, destroyRender is not available.
-      // Simply clear DOM containers and leave the channel. If the SDK exposes
-      // a way to unbind the local view, use it conditionally without logging errors.
-      if (
-        this.localUid &&
-        this.agoraEngine &&
-        typeof this.agoraEngine.destroyRender === "function"
-      ) {
-        try {
-          this.agoraEngine.destroyRender(this.localUid);
-        } catch (e) {
-          // Silently ignore; not critical for cleanup.
+    // Clean up Agora resources
+    if (this.agoraClient && this.isJoined) {
+      try {
+        // Stop and close local tracks
+        if (this.localVideoTrack) {
+          this.localVideoTrack.stop();
+          this.localVideoTrack.close();
+          this.localVideoTrack = null;
+          console.log("✅ Local video track closed");
         }
+        
+        if (this.localAudioTrack) {
+          this.localAudioTrack.stop();
+          this.localAudioTrack.close();
+          this.localAudioTrack = null;
+          console.log("✅ Local audio track closed");
+        }
+
+        // Leave the channel
+        await this.agoraClient.leave();
+        console.log("✅ Left Agora channel");
+      } catch (e) {
+        console.error("Error cleaning up Agora:", e);
       }
-      // Find and destroy all remote user views
+
+      // Clear DOM containers
       document.getElementById("remote-video-container").innerHTML = "";
       document.getElementById("local-video-container").innerHTML = "";
 
       // Remove mic indicator
       const micIndicator = document.getElementById("video-mic-indicator");
       if (micIndicator) micIndicator.remove();
-
-      this.agoraEngine.leaveChannel();
-      this.agoraEngine.stopPreview();
-      console.log("Kiosk left Agora channel.");
     }
+
+    // Reset state
     this.isJoined = false;
     this.complaintId = null;
     this.collection = null;
+
     // Restore the status text for the next session
     const statusEl = document.getElementById("video-status-text");
     if (statusEl) {
@@ -4125,7 +4093,7 @@ App.controllers["view-videocall"] = {
       }
     }
 
-    // Navigate home immediately without setTimeout delay
+    // Navigate home immediately
     try {
       if (App && typeof App.actions?.backToHome === "function") {
         App.actions.backToHome();

@@ -55,10 +55,22 @@ function getKioskConfig() {
   };
 }
 
+/**
+ * Get Agora RTC configuration
+ */
+function getAgoraConfig() {
+  return {
+    appId: process.env.AGORA_APP_ID || 'd2baa05b0a56435283a5f13d91c646c3',
+    appCertificate: process.env.AGORA_APP_CERTIFICATE || '',
+    token: process.env.AGORA_TOKEN || null
+  };
+}
+
 // Export for Node.js (main process)
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     getFirebaseConfig,
-    getKioskConfig
+    getKioskConfig,
+    getAgoraConfig
   };
 }

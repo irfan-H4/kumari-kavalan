@@ -1116,7 +1116,7 @@ body {
   padding-left: 12px;
 }
 .form-label::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 50%;
@@ -1142,7 +1142,8 @@ body {
   outline: none;
   border-color: #667eea;
   background: #ffffff;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15), 0 0 0 4px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15),
+    0 0 0 4px rgba(102, 126, 234, 0.1);
   transform: translateY(-1px);
 }
 .form-input::placeholder {
@@ -1220,7 +1221,8 @@ body {
   font-size: 19px;
   font-weight: 700;
   width: 100%;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35), 0 4px 12px rgba(118, 75, 162, 0.25);
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35),
+    0 4px 12px rgba(118, 75, 162, 0.25);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
@@ -1230,7 +1232,7 @@ body {
 }
 .submit-btn::before,
 .request-btn::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1249,12 +1251,14 @@ body {
 .submit-btn:hover,
 .request-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(102, 126, 234, 0.45), 0 6px 16px rgba(118, 75, 162, 0.35);
+  box-shadow: 0 12px 32px rgba(102, 126, 234, 0.45),
+    0 6px 16px rgba(118, 75, 162, 0.35);
 }
 .submit-btn:active,
 .request-btn:active {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3), 0 3px 10px rgba(118, 75, 162, 0.2);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3),
+    0 3px 10px rgba(118, 75, 162, 0.2);
 }
 .success-message {
   position: fixed;
@@ -1439,7 +1443,7 @@ body {
   overflow: hidden;
 }
 .item-chip::after {
-  content: '✓';
+  content: "✓";
   position: absolute;
   right: 8px;
   top: 50%;
@@ -1451,14 +1455,16 @@ body {
 }
 .item-chip:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15), 0 3px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15),
+    0 3px 8px rgba(0, 0, 0, 0.08);
   border-color: #667eea;
 }
 .item-chip.selected {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-color: #667eea;
   color: #ffffff;
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4), 0 3px 10px rgba(118, 75, 162, 0.3);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4),
+    0 3px 10px rgba(118, 75, 162, 0.3);
   padding-right: 35px;
 }
 .item-chip.selected::after {

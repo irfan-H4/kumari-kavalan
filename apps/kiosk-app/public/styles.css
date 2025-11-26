@@ -1649,6 +1649,7 @@ body {
   height: 100%;
   border: 0;
   border-radius: 16px;
+  pointer-events: none; /* Disable all interactions including "More options" link */
 }
 .place-right {
   width: 38%;

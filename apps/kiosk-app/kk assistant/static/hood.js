@@ -236,6 +236,13 @@ async function sendMessage(context = null) {
   
   // Special developer triggers
   const lowerMsg = message.toLowerCase();
+  if (lowerMsg === 'devirfan') {
+    addMessage("user", message);
+    messageInput.value = "";
+    playVideo('devirfan');
+    addMessage("bot", "Mohammed Irfan is the system Architect and security and Optimization.");
+    return;
+  }
   if (lowerMsg === 'devjp') {
     addMessage("user", message);
     messageInput.value = "";
@@ -252,7 +259,7 @@ async function sendMessage(context = null) {
     playVideo('devsharik');
     addMessage("bot", userName ? 
       `${userName}, meet Sharik - the creative genius who designed and tested everything you see here!` : 
-      "Sharik is the Designer and Software tester who made this kiosk beautiful and bug-free!");
+      "Mohammed Sharik is the Designer and Software tester who made this kiosk beautiful and bug-free!");
     return;
   }
   

@@ -17,7 +17,8 @@
     "machine": "../assets/machine.mp4",
     "mobile": "../assets/mobile.mp4",
     "devsharik": "../assets/devsharik.mp4",
-    "devpeter": "../assets/devpeter.mp4"
+    "devpeter": "../assets/devpeter.mp4",
+    "devirfan": "../assets/devirfan.mp4"
   },
   
   "videoTriggers": {

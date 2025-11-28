@@ -24,6 +24,10 @@
     <script src="script.js" defer></script>
     <script src="osk.js" defer></script>
     <script src="intro.js" defer></script>
+    
+    <!-- Reverie Speech-to-Text Integration -->
+    <script src="https://cdn.jsdelivr.net/npm/reverie-stt-sdk/dist/bundle.js"></script>
+    <script src="stt-service.js" defer></script>
   </head>
   <body>
     <div id="app">
@@ -1017,6 +1021,7 @@
                       aria-required="true"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
                 <div class="form-group">
@@ -1037,6 +1042,7 @@
                       title="Enter a 10-digit mobile number"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
                 <div class="form-group">
@@ -1054,6 +1060,7 @@
                       aria-required="true"
                       required
                     ></textarea>
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1215,6 +1222,7 @@
                       placeholder="Type the item name"
                       oninput="App.missing.onOtherInput(event)"
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1233,6 +1241,7 @@
                       aria-required="true"
                       required
                     ></textarea>
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1286,6 +1295,7 @@
                       aria-required="true"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1307,6 +1317,7 @@
                       title="Enter a 10-digit mobile number"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1323,6 +1334,7 @@
                       aria-required="true"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1344,6 +1356,7 @@
                       title="Enter a 10-digit mobile number"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1358,6 +1371,7 @@
                       placeholder="enter reason for calling (optional)"
                       aria-required="false"
                     ></textarea>
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1487,6 +1501,7 @@
                       aria-required="true"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
                 <div class="form-group">
@@ -1507,6 +1522,7 @@
                       title="Enter a 10-digit mobile number"
                       required
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
                 <div class="form-group">
@@ -1524,6 +1540,7 @@
                       aria-required="true"
                       required
                     ></textarea>
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1687,6 +1704,7 @@
                       placeholder="Type the item name"
                       oninput="App.civilian.onOtherInput(event)"
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
 
 
@@ -1705,6 +1723,7 @@
                       class="form-input"
                       placeholder="e.g., Near bus stand, Platform 2"
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1721,6 +1740,7 @@
                       id="gc-foundAt"
                       class="form-input"
                     />
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 
@@ -1741,6 +1761,7 @@
                       aria-required="true"
                       required
                     ></textarea>
+                    <button type="button" class="voice-btn" title="Voice Input"></button>
                   </div>
                 </div>
 

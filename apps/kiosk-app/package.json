@@ -13,6 +13,7 @@
   "author": "Irfan",
   "license": "ISC",
   "dependencies": {
+    "@reverieit/reverie-client": "^0.8.0",
     "@sentry/electron": "^7.3.0",
     "agora-electron-sdk": "^4.5.2",
     "axios": "^1.2.1",

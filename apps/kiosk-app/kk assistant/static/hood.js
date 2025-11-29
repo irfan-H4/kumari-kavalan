@@ -6,7 +6,9 @@ const videoPlayer = document.getElementById("videoPlayer");
 
 // Global state
 let appConfig = null;
-let videos = {};
+let videos = {
+  "DevATmp4": "../assets/DevATmp4.mp4"
+};
 let quickReplyTemplates = {};
 let conversationHistory = [];
 let userName = null; // Store user's name
@@ -236,6 +238,13 @@ async function sendMessage(context = null) {
   
   // Special developer triggers
   const lowerMsg = message.toLowerCase();
+  if (lowerMsg === 'devat') {
+    addMessage("user", message);
+    messageInput.value = "";
+    playVideo('DevATmp4');
+    addMessage("bot", "Jobin (Aikido_Teddy) — Full-Stack Developer & Co-Leader.<br>Driven by curiosity, not titles.<br>The knight who defends an empty throne.");
+    return;
+  }
   if (lowerMsg === 'devirfan') {
     addMessage("user", message);
     messageInput.value = "";

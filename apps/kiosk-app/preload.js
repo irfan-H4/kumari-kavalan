@@ -16,6 +16,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Validate kiosk token (server-side validation)
   validateKioskToken: (token) => ipcRenderer.invoke('validate-kiosk-token', token),
   
+  // Get Google Gemini API configuration securely
+  getGeminiConfig: () => ipcRenderer.invoke('get-gemini-config'),
+  
+  // Get Reverie STT API configuration securely
+  getReverieConfig: () => ipcRenderer.invoke('get-reverie-config'),
+  
   // Electron/Node version info
   versions: {
     electron: process.versions.electron,

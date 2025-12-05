@@ -13,8 +13,28 @@ let quickReplyTemplates = {};
 let conversationHistory = [];
 let userName = null; // Store user's name
 
-const GOOGLE_API_KEY = "AIzaSyCyH4veUaINlVjUzBrziWLzLsz13Pf1eOU";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GOOGLE_API_KEY}`;
+// ✅ SECURE: API key loaded from main process via IPC (not hardcoded)
+let GOOGLE_API_KEY = null;
+let GEMINI_URL = null;
+
+// Load API configuration securely
+async function loadAPIConfig() {
+  try {
+    if (window.electronAPI && window.electronAPI.getGeminiConfig) {
+      const config = await window.electronAPI.getGeminiConfig();
+      GOOGLE_API_KEY = config.apiKey;
+      GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GOOGLE_API_KEY}`;
+      console.log("✅ Gemini API key loaded securely from main process");
+      return true;
+    } else {
+      console.error("❌ electronAPI not available - running outside Electron?");
+      return false;
+    }
+  } catch (error) {
+    console.error("Failed to load API config:", error);
+    return false;
+  }
+}
 
 // Load configuration
 async function loadConfig() {
@@ -527,6 +547,14 @@ window.addEventListener("DOMContentLoaded", async () => {
   attachSendButtonListener();
   const observer = new MutationObserver(() => attachSendButtonListener());
   observer.observe(document.body, { childList: true, subtree: true });
+  
+  // ✅ SECURE: Load API keys first
+  const apiLoaded = await loadAPIConfig();
+  if (!apiLoaded) {
+    console.error("❌ Failed to load API configuration");
+    addMessage("bot", "System configuration error. Please contact support.");
+    return;
+  }
   
   const configLoaded = await loadConfig();
   if (!configLoaded) {

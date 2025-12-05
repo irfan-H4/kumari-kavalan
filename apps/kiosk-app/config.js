@@ -66,11 +66,39 @@ function getAgoraConfig() {
   };
 }
 
+/**
+ * Get Google Gemini API configuration
+ */
+function getGeminiConfig() {
+  const apiKey = process.env.GOOGLE_GEMINI_API_KEY || '';
+  if (!apiKey) {
+    console.error('GOOGLE_GEMINI_API_KEY not set in .env file');
+  }
+  return {
+    apiKey: apiKey
+  };
+}
+
+/**
+ * Get Reverie STT API configuration
+ */
+function getReverieConfig() {
+  const apiKey = process.env.REVERIE_STT_API_KEY || '';
+  if (!apiKey) {
+    console.error('REVERIE_STT_API_KEY not set in .env file');
+  }
+  return {
+    apiKey: apiKey
+  };
+}
+
 // Export for Node.js (main process)
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     getFirebaseConfig,
     getKioskConfig,
-    getAgoraConfig
+    getAgoraConfig,
+    getGeminiConfig,
+    getReverieConfig
   };
 }

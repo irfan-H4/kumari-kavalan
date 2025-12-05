@@ -37,7 +37,7 @@ autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 
 // Load secure configuration
-const { getFirebaseConfig, getKioskConfig, getAgoraConfig } = require("./config");
+const { getFirebaseConfig, getKioskConfig, getAgoraConfig, getGeminiConfig, getReverieConfig } = require("./config");
 
 let mainWindow;
 let powerSaveId = null;
@@ -292,6 +292,32 @@ function setupIPC() {
       return config;
     } catch (error) {
       log(`Error getting Agora config via IPC: ${error.message}`);
+      throw error;
+    }
+  });
+
+  // Provide Google Gemini API config to renderer process
+  ipcMain.handle("get-gemini-config", async () => {
+    try {
+      log("IPC: get-gemini-config called");
+      const config = getGeminiConfig();
+      log("IPC: Returning Gemini config (API key secured)");
+      return config;
+    } catch (error) {
+      log(`Error getting Gemini config via IPC: ${error.message}`);
+      throw error;
+    }
+  });
+
+  // Provide Reverie STT API config to renderer process
+  ipcMain.handle("get-reverie-config", async () => {
+    try {
+      log("IPC: get-reverie-config called");
+      const config = getReverieConfig();
+      log("IPC: Returning Reverie STT config (API key secured)");
+      return config;
+    } catch (error) {
+      log(`Error getting Reverie config via IPC: ${error.message}`);
       throw error;
     }
   });

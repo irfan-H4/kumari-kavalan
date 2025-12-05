@@ -6,8 +6,8 @@
 
 class STTService {
   constructor() {
-    // API Credentials
-    this.apiKey = "04b35a7174cee76a1ca5659768b488f79b0d354d";
+    // ✅ SECURE: API Credentials loaded from main process
+    this.apiKey = null; // Will be loaded securely
     this.appId = "com.kumarikavalan_kkpolice";
     
     // State
@@ -28,10 +28,39 @@ class STTService {
   }
 
   /**
+   * Load API key securely from main process
+   */
+  async loadAPIKey() {
+    try {
+      if (window.electronAPI && window.electronAPI.getReverieConfig) {
+        const config = await window.electronAPI.getReverieConfig();
+        this.apiKey = config.apiKey;
+        console.log("✅ Reverie STT API key loaded securely from main process");
+        return true;
+      } else {
+        console.error("❌ electronAPI not available - running outside Electron?");
+        return false;
+      }
+    } catch (error) {
+      console.error("Failed to load Reverie API key:", error);
+      return false;
+    }
+  }
+
+  /**
    * Initialize the service and attach listeners to voice buttons
    */
-  init() {
+  async init() {
     console.log("STT Service: Initializing...");
+    
+    // ✅ SECURE: Load API key first
+    if (!this.apiKey) {
+      const keyLoaded = await this.loadAPIKey();
+      if (!keyLoaded) {
+        console.error("STT Service: Failed to load API key");
+        return;
+      }
+    }
     
     // Wait for window.stt_stream to be available (max 20 retries = 10 seconds for CDN)
     if (typeof window.stt_stream === 'undefined') {

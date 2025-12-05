@@ -3787,20 +3787,34 @@ App.controllers["view-sos"] = {
 
     console.log("[SOS] ALERT: SOS buzzer activated");
 
-    // --- New: Send SOS alert to Firebase ---
+    // --- Send SOS alert to Firebase and start video call ---
     try {
       const payload = {
         kioskId: firebase?.app?.()?.options?.projectId || "unknown_kiosk",
         timestamp: firebase.database.ServerValue.TIMESTAMP, // Use server-side timestamp
         createdAt: new Date().toISOString(),
+        acceptedBy: null, // Officer will set this when accepting
+        status: "pending",
+        location: "Kiosk Terminal", // Add more location details if available
       };
       const sosRef = window._sosRef || firebase.database().ref("sos_alerts");
-      sosRef.push(payload);
-      console.log("[SOS] Alert sent to Firebase:", payload);
+      sosRef.push(payload).then((ref) => {
+        const sosId = ref.key;
+        console.log("[SOS] Alert sent to Firebase with ID:", sosId);
+        
+        // Immediately start waiting for officer to accept
+        App.controllers["view-videocall"]?.waitForAcceptance(
+          sosId,
+          "sos_alerts"
+        );
+      }).catch((err) => {
+        console.error("[SOS] Failed to send alert:", err);
+        alert("Failed to send SOS alert. Please try again.");
+      });
     } catch (err) {
       console.error("[SOS] Failed to send alert to Firebase:", err);
+      alert("Failed to send SOS alert. Please try again.");
     }
-    // -----------------------------------------
 
     this.sourceNode = { active: true }; // Set a placeholder to indicate active state
 
@@ -3809,7 +3823,7 @@ App.controllers["view-sos"] = {
     const status = document.getElementById("sos-status");
     if (buzzer) buzzer.classList.add("active");
     if (status) {
-      status.textContent = "Police force will be there immediately.";
+      status.textContent = "SOS Alert sent! Waiting for officer to connect...";
     }
   },
 

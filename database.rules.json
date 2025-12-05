@@ -135,8 +135,7 @@
     "sos_alerts": {
       ".read": true,
       "$alertId": {
-        ".write": "!data.exists() && newData.child('timestamp').exists()",
-        ".validate": "newData.hasChildren(['kioskId', 'timestamp'])",
+        ".write": "!data.exists() || (auth != null && data.exists())",
         "kioskId": {
           ".validate": "newData.isString() && newData.val().length > 0"
         },
@@ -146,8 +145,26 @@
         "createdAt": {
           ".validate": "newData.isString()"
         },
-        "$other": {
-          ".validate": "false"
+        "acceptedBy": {
+          ".validate": "newData.isString() || !newData.exists()"
+        },
+        "acceptedAt": {
+          ".validate": "newData.isNumber() || !newData.exists()"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() == 'pending' || newData.val() == 'accepted' || newData.val() == 'completed' || newData.val() == 'cancelled') || !newData.exists()"
+        },
+        "location": {
+          ".validate": "newData.isString() || !newData.exists()"
+        },
+        "videoFeedCompleted": {
+          ".validate": "newData.isBoolean() || !newData.exists()"
+        },
+        "completedAt": {
+          ".validate": "newData.isNumber() || !newData.exists()"
+        },
+        "completedBy": {
+          ".validate": "newData.isString() || !newData.exists()"
         }
       }
     },

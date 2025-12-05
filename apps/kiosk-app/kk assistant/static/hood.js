@@ -249,7 +249,14 @@ async function sendMessage(context = null) {
     addMessage("user", message);
     messageInput.value = "";
     playVideo('devirfan');
-    addMessage("bot", "Mohammed Irfan is the system Architect and security and Optimization.");
+    addMessage("bot", "Mohamed Irfan is the system Architect and security engineer,<br><br>     With great power comes great responsibility.");
+    return;
+  }
+   if (lowerMsg === 'hacked25') {
+    addMessage("user", message);
+    messageInput.value = "";
+    playVideo('devirfan');
+    addMessage("bot", "You can’t hack it — Irfan has secured this system,<br>Hackers break systems. I build systems that break hackers.");
     return;
   }
   if (lowerMsg === 'devjp') {

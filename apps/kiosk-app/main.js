@@ -82,8 +82,11 @@ autoUpdater.on("error", (err) => {
 });
 
 // Security & stability hardening
-app.disableHardwareAcceleration();
+// ⚡ PERFORMANCE: Hardware acceleration ENABLED for better performance
+// app.disableHardwareAcceleration(); // DISABLED - was causing slow performance
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
+app.commandLine.appendSwitch("disable-features", "OutOfBlinkCors"); // Better compatibility
+app.commandLine.appendSwitch("enable-features", "VaapiVideoDecoder"); // Hardware video decoding
 app.setAppUserModelId("com.kumari.kavalan.kiosk.windowed");
 
 // Single-instance lock
@@ -125,8 +128,10 @@ function createWindow() {
       spellcheck: false,
       enableRemoteModule: false,
       allowRunningInsecureContent: false,
-      // Enable media devices for Agora video calls
+      // ⚡ PERFORMANCE: Enable features for better performance
       experimentalFeatures: true,
+      offscreen: false,
+      backgroundThrottling: false, // Prevent throttling when window not focused
     },
   });
 

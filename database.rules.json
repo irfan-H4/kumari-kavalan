@@ -153,7 +153,7 @@
     },
     "kumariPosts": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": true
     },
     "videoSessions": {
       ".read": "auth != null",

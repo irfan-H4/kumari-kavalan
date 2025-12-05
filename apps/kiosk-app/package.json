@@ -17,6 +17,7 @@
     "@sentry/electron": "^7.3.0",
     "agora-electron-sdk": "^4.5.2",
     "axios": "^1.2.1",
+    "dompurify": "^3.3.0",
     "dotenv": "^17.2.3",
     "electron-log": "^5.2.0",
     "electron-store": "^10.1.0",

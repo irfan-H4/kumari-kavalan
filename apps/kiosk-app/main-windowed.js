@@ -129,7 +129,7 @@ function createWindow() {
       enableRemoteModule: false,
       allowRunningInsecureContent: false,
       // ⚡ PERFORMANCE: Enable features for better performance
-      experimentalFeatures: true,
+      experimentalFeatures: false,
       offscreen: false,
       backgroundThrottling: false, // Prevent throttling when window not focused
     },

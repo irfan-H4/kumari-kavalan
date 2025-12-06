@@ -34,6 +34,7 @@
       this.lastCallTimestamp = null;
       this.callId = null;
       this.statusUpdateInterval = null;
+      this.callMode = 'backend'; // 'backend' or 'android_device'
     }
 
     /**
@@ -165,7 +166,24 @@
         throw new Error(`Rate limit: Please wait ${remaining} seconds`);
       }
 
-      // Check backend availability
+      // If using Android device mode, place call via ADB through Electron
+      if (this.callMode === 'android_device' && window.electronAPI && typeof window.electronAPI.makeDeviceCall === 'function') {
+        try {
+          this.updateStatusUI(CALL_STATUS.DIALING, 'Dialing via connected Android device...');
+          const result = await window.electronAPI.makeDeviceCall(phoneNumber);
+          if (!result || !result.success) {
+            throw new Error(result && result.error ? result.error : 'Failed to dial via device');
+          }
+          this.lastCallTimestamp = Date.now();
+          this.updateStatusUI(CALL_STATUS.CONNECTED, 'Call initiated on device. Use system mic/speakers.');
+          return { mode: 'android_device', phoneNumber };
+        } catch (error) {
+          this.updateStatusUI(CALL_STATUS.FAILED, `Device call failed: ${error.message}`);
+          throw error;
+        }
+      }
+
+      // Otherwise, use backend MSG91 flow
       const backendAvailable = await this.checkBackendHealth();
       if (!backendAvailable) {
         this.updateStatusUI(
@@ -242,6 +260,15 @@
         statusDisplay.textContent = '';
         statusDisplay.className = 'call-status';
       }
+    }
+
+    /**
+     * Set call mode
+     * @param {'backend'|'android_device'} mode
+     */
+    setMode(mode) {
+      if (mode !== 'backend' && mode !== 'android_device') return;
+      this.callMode = mode;
     }
   }
 

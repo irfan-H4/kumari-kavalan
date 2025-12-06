@@ -3141,6 +3141,10 @@ App.talk = {
   currentField: null,
   file: null,
   activeBtn: null,
+  callPanelTimer: null,
+  callPanelDeadline: null,
+  callPanelInterval: null,
+  callStatePoller: null,
   init() {
     this.rec = makeSpeechRecognition("en-US", false, false);
     if (this.rec) {
@@ -3196,6 +3200,9 @@ App.talk = {
       this.recording = false;
       if (this.activeBtn) this.activeBtn.classList.remove("active");
       this.activeBtn = null;
+
+      // Hide call panel
+      this.hideCallPanel();
     } catch (_) {}
   },
   voice(fieldId, btnEl) {
@@ -3228,6 +3235,151 @@ App.talk = {
   updateButtons() {
     /* styling handled by .active class */
   },
+  showCallPanel(number, statusText, secondsRemaining = 60) {
+    const panel = document.getElementById("call-panel");
+    const status = document.getElementById("call-panel-status");
+    const num = document.getElementById("call-panel-number");
+    const timer = document.getElementById("call-panel-timer");
+    console.log("[CallPanel] Showing panel:", { panel: !!panel, status: !!status, num: !!num, timer: !!timer });
+    if (!panel || !status || !num || !timer) {
+      console.warn("[CallPanel] Missing panel elements!");
+      return;
+    }
+    panel.style.display = "block";
+    status.textContent = statusText || "Dialing...";
+    num.textContent = number || "";
+    timer.textContent = this.formatSeconds(secondsRemaining);
+    console.log("[CallPanel] Panel displayed with:", { number, statusText, remaining: secondsRemaining });
+  },
+  hideCallPanel() {
+    const panel = document.getElementById("call-panel");
+    if (panel) panel.style.display = "none";
+    if (this.callPanelInterval) {
+      clearInterval(this.callPanelInterval);
+      this.callPanelInterval = null;
+    }
+    if (this.callStatePoller) {
+      clearInterval(this.callStatePoller);
+      this.callStatePoller = null;
+    }
+    this.callPanelDeadline = null;
+  },
+  formatSeconds(total) {
+    const t = Math.max(0, Math.floor(total));
+    const m = String(Math.floor(t / 60)).padStart(2, "0");
+    const s = String(t % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  },
+  startCallCountdown(number, durationSec = 60) {
+    console.log("[Countdown] Starting countdown for", number, "duration:", durationSec);
+    
+    // Stop any existing countdown
+    if (this.callPanelInterval) {
+      clearInterval(this.callPanelInterval);
+      this.callPanelInterval = null;
+    }
+
+    const deadline = Date.now() + durationSec * 1000;
+    this.callPanelDeadline = deadline;
+    this.showCallPanel(number, "Dialing...", durationSec);
+
+    // Start polling device call state
+    this.startCallStatePoller();
+
+    const updateTimer = () => {
+      const now = Date.now();
+      const remainingMs = deadline - now;
+      const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
+      const timer = document.getElementById("call-panel-timer");
+      if (timer) {
+        timer.textContent = this.formatSeconds(remaining);
+      }
+
+      if (remaining <= 0) {
+        console.log("[Countdown] Time's up! Triggering hangup...");
+        if (this.callPanelInterval) {
+          clearInterval(this.callPanelInterval);
+          this.callPanelInterval = null;
+        }
+        this._performHangup();
+      }
+    };
+
+    // Update immediately and then every second
+    updateTimer();
+    this.callPanelInterval = setInterval(updateTimer, 1000);
+    
+    // FALLBACK: Force hangup at deadline via setTimeout (in case interval gets delayed)
+    setTimeout(() => {
+      console.log("[Countdown] Fallback timeout fired - forcing hangup");
+      if (this.callPanelInterval) {
+        clearInterval(this.callPanelInterval);
+        this.callPanelInterval = null;
+      }
+      this._performHangup();
+    }, durationSec * 1000 + 100);
+
+    console.log("[Countdown] Interval started, ID:", this.callPanelInterval);
+  },
+  async _performHangup() {
+    console.log("[Hangup] Performing hangup and cleanup");
+    try {
+      await this.hangupDevice();
+    } catch (e) {
+      console.warn("[Hangup] Device hangup error:", e);
+    }
+    this.updateCallPanelStatus("Call ended (auto)");
+    setTimeout(() => this.hideCallPanel(), 1500);
+  },
+  startCallStatePoller() {
+    if (this.callStatePoller) clearInterval(this.callStatePoller);
+    
+    this.callStatePoller = setInterval(async () => {
+      try {
+        if (!window.electronAPI || typeof window.electronAPI.getDeviceCallState !== "function") {
+          return;
+        }
+        
+        const state = await window.electronAPI.getDeviceCallState();
+        console.log("[CallState] Device state:", state);
+        
+        if (state && state.callState === 2) {
+          // Connected (in-call)
+          this.updateCallPanelStatus("Connected");
+        } else if (state && state.callState === 1) {
+          // Ringing
+          this.updateCallPanelStatus("Ringing...");
+        } else if (state && state.callState === 0) {
+          // Idle (call ended)
+          if (this.callStatePoller) {
+            clearInterval(this.callStatePoller);
+            this.callStatePoller = null;
+          }
+        }
+      } catch (e) {
+        console.warn("[CallState] Poll error:", e);
+      }
+    }, 500);
+  },
+  updateCallPanelStatus(text) {
+    const status = document.getElementById("call-panel-status");
+    if (status) status.textContent = text;
+  },
+  async hangupDevice() {
+    console.log("[Hangup] Attempting to end device call...");
+    if (window.electronAPI && typeof window.electronAPI.endDeviceCall === "function") {
+      try {
+        const result = await window.electronAPI.endDeviceCall();
+        console.log("[Hangup] Result:", result);
+        return result;
+      } catch (e) {
+        console.error("[Hangup] End call failed:", e);
+        throw e;
+      }
+    } else {
+      console.warn("[Hangup] electronAPI.endDeviceCall not available");
+    }
+  },
   handleFile(e) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -3252,6 +3404,19 @@ App.talk = {
       form.reportValidity();
       return false;
     }
+
+    // Collect form data
+    const data = {
+      username: document.getElementById("ot-caller-name")?.value.trim() || "",
+      mobile: document.getElementById("ot-caller-mobile")?.value.trim() || "",
+      personToCall:
+        document.getElementById("ot-recipient-name")?.value.trim() || "",
+      outgoing:
+        document.getElementById("ot-recipient-mobile")?.value.trim() || "",
+      details: document.getElementById("ot-reason")?.value.trim() || "",
+      createdAt: Date.now(),
+    };
+
     const btn = document.getElementById("ot-submit");
     const container = document.querySelector("#view-talk .form-container");
     container.classList.add("loading");
@@ -3279,43 +3444,58 @@ App.talk = {
 
     if (!outgoingNumber) {
       alert("Please enter recipient mobile number");
+      container.classList.remove("loading");
+      btn.textContent =
+        App && App.t ? App.t("requestCall") || "request call" : "request call";
+      btn.disabled = false;
+      if (statusContainer) statusContainer.style.display = "none";
       return false;
     }
 
-    // ===== MSG91 VOICE API INTEGRATION =====
-    // Try to initiate call via MSG91 before/alongside Firebase storage
+    // ===== DEVICE CALL (ADB) WITH BACKEND FALLBACK =====
     let callSuccess = false;
+    console.log("[Talk] EmergencyCaller available:", !!window.EmergencyCaller);
+    console.log("[Talk] Outgoing number:", outgoingNumber);
+    
     if (window.EmergencyCaller && outgoingNumber) {
       try {
-        const callResult = await window.EmergencyCaller.initiateCall(
-          outgoingNumber,
-          {
-            callerName: data.username,
-            callerMobile: data.mobile,
-            reason: data.details,
-          }
-        );
+        console.log("[Talk] Starting device call...");
+        // Prefer Android device via ADB when available
+        if (typeof window.EmergencyCaller.setMode === "function") {
+          window.EmergencyCaller.setMode("android_device");
+          console.log("[Talk] Set mode to android_device");
+        }
 
-        if (callResult.success) {
+        const callResult = await window.EmergencyCaller.makeCall({
+          phoneNumber: outgoingNumber,
+          callerName: data.username || "Kiosk User",
+          kioskId: data.personToCall || "KIOSK_USER",
+          emergencyType: data.details || "One-time call",
+        });
+
+        console.log("[Talk] Call result:", callResult);
+        if (callResult) {
           callSuccess = true;
+          console.log("[Talk] Call success, starting countdown");
+          this.startCallCountdown(outgoingNumber, 60);
           if (statusElement) {
-            statusElement.textContent = "Call connected! Please speak now.";
-            statusElement.className = "call-status connected";
+            statusElement.textContent = "Call initiated - Panel above shows duration";
+            statusElement.className = "call-status dialing";
           }
           if (progressElement) progressElement.style.display = "none";
-        } else {
-          throw new Error(callResult.message || "Call failed");
         }
       } catch (callErr) {
-        console.error("MSG91 call failed:", callErr);
+        console.error("[Talk] Device call failed:", callErr);
         if (statusElement) {
           statusElement.textContent = "Call failed: " + callErr.message;
           statusElement.className = "call-status failed";
         }
         if (progressElement) progressElement.style.display = "none";
       }
+    } else {
+      console.warn("[Talk] EmergencyCaller not available or no outgoing number");
     }
-    // ===== END MSG91 INTEGRATION =====
+    // ===== END CALL INTEGRATION =====
 
     let _finalized = false;
     const finalize = (ok = true) => {
@@ -3341,6 +3521,9 @@ App.talk = {
           statusContainer.style.display = "none";
         }, 3000);
       }
+
+      // Hide call panel after finalize if still visible
+      setTimeout(() => this.hideCallPanel(), 500);
     };
     const finalizeTimer = setTimeout(() => finalize(false), 8000);
     submitComplaintRecord(data, "onetimetalk")

@@ -321,6 +321,130 @@ function setupIPC() {
       throw error;
     }
   });
+
+  // Initiate a phone call on a connected Android device via ADB
+  ipcMain.handle("make-device-call", async (_event, phoneNumber) => {
+    try {
+      log(`IPC: make-device-call requested for ${phoneNumber}`);
+
+      // Basic validation: Indian mobile numbers (10 digits starting 6-9)
+      const cleaned = String(phoneNumber || "").replace(/\D/g, "");
+      if (!/^[6-9]\d{9}$/.test(cleaned)) {
+        return { success: false, error: "Invalid phone number format" };
+      }
+
+      // Ensure ADB is available
+      const { spawn } = require("child_process");
+
+      // Check that a device is connected
+      const devices = await new Promise((resolve) => {
+        const p = spawn("adb", ["devices"], { shell: false });
+        let out = "";
+        p.stdout.on("data", (d) => (out += d.toString()));
+        p.stderr.on("data", (d) => (out += d.toString()));
+        p.on("close", () => resolve(out));
+      });
+
+      const hasDevice = /\n[\w-]+\s+device\s*\n/.test(devices);
+      if (!hasDevice) {
+        log("ADB: No connected device detected");
+        return { success: false, error: "No Android device connected via ADB" };
+      }
+
+      // Start call intent on the connected device
+      const intentArgs = [
+        "shell",
+        "am",
+        "start",
+        "-a",
+        "android.intent.action.CALL",
+        "-d",
+        `tel:${cleaned}`,
+      ];
+
+      const result = await new Promise((resolve) => {
+        const p = spawn("adb", intentArgs, { shell: false });
+        let out = "";
+        p.stdout.on("data", (d) => (out += d.toString()));
+        p.stderr.on("data", (d) => (out += d.toString()));
+        p.on("close", (code) => resolve({ code, out }));
+      });
+
+      if (result.code !== 0) {
+        log(`ADB call failed: ${result.out}`);
+        return { success: false, error: "Failed to initiate call via ADB" };
+      }
+
+      log(`ADB call initiated: ${cleaned}`);
+      return { success: true };
+    } catch (error) {
+      log(`IPC make-device-call error: ${error.message}`);
+      return { success: false, error: error.message };
+    }
+  });
+
+  // End/terminate the active call on the connected Android device
+  ipcMain.handle("end-device-call", async () => {
+    try {
+      log("IPC: end-device-call requested");
+      const { spawn } = require("child_process");
+
+      const intentArgs = ["shell", "input", "keyevent", "KEYCODE_ENDCALL"];
+      const result = await new Promise((resolve) => {
+        const p = spawn("adb", intentArgs, { shell: false });
+        let out = "";
+        p.stdout.on("data", (d) => (out += d.toString()));
+        p.stderr.on("data", (d) => (out += d.toString()));
+        p.on("close", (code) => resolve({ code, out }));
+      });
+
+      if (result.code !== 0) {
+        log(`ADB end-call failed: ${result.out}`);
+        return { success: false, error: "Failed to end call via ADB" };
+      }
+
+      log("ADB end-call sent");
+      return { success: true };
+    } catch (error) {
+      log(`IPC end-device-call error: ${error.message}`);
+      return { success: false, error: error.message };
+    }
+  });
+
+  // Get current call state from the connected Android device
+  ipcMain.handle("get-device-call-state", async () => {
+    try {
+      log("IPC: get-device-call-state requested");
+      const { spawn } = require("child_process");
+
+      // Query telephony registry for call state
+      // mCallState: 0=idle, 1=ringing, 2=offhook (in-call), 3=on-hold
+      const result = await new Promise((resolve) => {
+        const p = spawn("adb", ["shell", "dumpsys", "telephony.registry"], { shell: false });
+        let out = "";
+        p.stdout.on("data", (d) => (out += d.toString()));
+        p.stderr.on("data", (d) => (out += d.toString()));
+        p.on("close", () => resolve(out));
+      });
+
+      // Parse mCallState from output
+      const match = result.match(/mCallState=(\d+)/);
+      const callState = match ? parseInt(match[1], 10) : 0;
+
+      const stateMap = {
+        0: "idle",
+        1: "ringing",
+        2: "connected",
+        3: "on_hold",
+      };
+
+      log(`ADB call state: ${stateMap[callState] || "unknown"} (${callState})`);
+      return { callState, stateText: stateMap[callState] || "unknown" };
+    } catch (error) {
+      log(`IPC get-device-call-state error: ${error.message}`);
+      return { callState: 0, stateText: "error", error: error.message };
+    }
+  });
 }
 
 app.on("window-all-closed", function () {

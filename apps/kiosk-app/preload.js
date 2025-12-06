@@ -28,6 +28,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     node: process.versions.node,
     chrome: process.versions.chrome
   }
+  ,
+  // Initiate call on connected Android device via ADB
+  makeDeviceCall: (phoneNumber) => ipcRenderer.invoke('make-device-call', phoneNumber),
+  endDeviceCall: () => ipcRenderer.invoke('end-device-call'),
+  getDeviceCallState: () => ipcRenderer.invoke('get-device-call-state')
 });
 
 console.log("Secure API exposed to renderer");

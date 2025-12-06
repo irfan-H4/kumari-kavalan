@@ -67,15 +67,29 @@ function getAgoraConfig() {
 }
 
 /**
- * Get Google Gemini API configuration
+ * Get Google Gemini API configuration with rotation support
+ * Returns array of API keys for fallback
  */
 function getGeminiConfig() {
-  const apiKey = process.env.GOOGLE_GEMINI_API_KEY || '';
-  if (!apiKey) {
-    console.error('GOOGLE_GEMINI_API_KEY not set in .env file');
+  // Load all 3 API keys from .env (assuming they're numbered or named)
+  const apiKeys = [];
+  
+  // Try to load keys in order
+  const key1 = process.env.GOOGLE_GEMINI_API_KEY;
+  const key2 = process.env.GOOGLE_GEMINI_API_KEY_2;
+  const key3 = process.env.GOOGLE_GEMINI_API_KEY_3;
+  
+  if (key1) apiKeys.push(key1);
+  if (key2) apiKeys.push(key2);
+  if (key3) apiKeys.push(key3);
+  
+  if (apiKeys.length === 0) {
+    console.error('No GOOGLE_GEMINI_API_KEY found in .env file');
   }
+  
   return {
-    apiKey: apiKey
+    apiKeys: apiKeys,
+    currentIndex: 0 // Start with first key
   };
 }
 

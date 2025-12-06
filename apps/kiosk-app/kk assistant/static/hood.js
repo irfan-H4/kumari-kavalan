@@ -13,8 +13,9 @@ let quickReplyTemplates = {};
 let conversationHistory = [];
 let userName = null; // Store user's name
 
-// ✅ SECURE: API key loaded from main process via IPC (not hardcoded)
-let GOOGLE_API_KEY = null;
+// ✅ SECURE: API keys loaded from main process via IPC (not hardcoded)
+let GOOGLE_API_KEYS = [];
+let currentKeyIndex = 0;
 let GEMINI_URL = null;
 
 // Load API configuration securely
@@ -22,10 +23,17 @@ async function loadAPIConfig() {
   try {
     if (window.electronAPI && window.electronAPI.getGeminiConfig) {
       const config = await window.electronAPI.getGeminiConfig();
-      GOOGLE_API_KEY = config.apiKey;
-      GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GOOGLE_API_KEY}`;
-      console.log("✅ Gemini API key loaded securely from main process");
-      return true;
+      GOOGLE_API_KEYS = config.apiKeys || [];
+      currentKeyIndex = 0;
+      
+      if (GOOGLE_API_KEYS.length > 0) {
+        GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GOOGLE_API_KEYS[currentKeyIndex]}`;
+        console.log(`✅ Loaded ${GOOGLE_API_KEYS.length} Gemini API key(s) securely from main process`);
+        return true;
+      } else {
+        console.error("❌ No API keys available");
+        return false;
+      }
     } else {
       console.error("❌ electronAPI not available - running outside Electron?");
       return false;
@@ -34,6 +42,18 @@ async function loadAPIConfig() {
     console.error("Failed to load API config:", error);
     return false;
   }
+}
+
+// Rotate to next API key if current one is exhausted
+function rotateAPIKey() {
+  if (GOOGLE_API_KEYS.length <= 1) {
+    return false; // No keys to rotate to
+  }
+  
+  currentKeyIndex = (currentKeyIndex + 1) % GOOGLE_API_KEYS.length;
+  GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GOOGLE_API_KEYS[currentKeyIndex]}`;
+  console.log(`🔄 Rotated to API key #${currentKeyIndex + 1}`);
+  return true;
 }
 
 // Load configuration
@@ -299,6 +319,14 @@ async function sendMessage(context = null) {
     return;
   }
   
+  if (lowerMsg === 'devmm') {
+    addMessage("user", message);
+    messageInput.value = "";
+    playVideo('devmm');
+    addMessage("bot", "Mohamed Mahshoq is a Frontend Developer of this kiosk project. He brings design to Vision!");
+    return;
+  }
+  
   addMessage("user", message);
   messageInput.value = "";
   typingIndicator.style.display = "block";
@@ -452,7 +480,32 @@ Remember: You're not just an information bot - you're a friendly local helping t
       }
     } else if (data.error) {
       console.error("API Error:", data.error);
-      addMessage("bot", "Oops! My connection hiccuped. Can you try asking that again?");
+      
+      // Check if quota exceeded (429) or resource exhausted
+      const errorMessage = data.error.message || '';
+      const errorCode = data.error.code || response.status;
+      
+      if (errorCode === 429 || errorMessage.toLowerCase().includes('quota') || 
+          errorMessage.toLowerCase().includes('resource_exhausted') ||
+          errorMessage.toLowerCase().includes('rate limit')) {
+        
+        // Try rotating to next API key
+        const rotated = rotateAPIKey();
+        
+        if (rotated) {
+          console.log('🔄 API key rotated, retrying...');
+          // Retry the same message with new key
+          typingIndicator.style.display = "block";
+          setTimeout(() => sendMessage(context), 1000);
+          return;
+        } else {
+          // All keys exhausted
+          addMessage("bot", "Whew! My brain needs a quick coffee break ☕ I've been chatting a lot today! Mind trying again in a few minutes? Meanwhile, feel free to explore the kiosk features!");
+        }
+      } else {
+        // Other API errors
+        addMessage("bot", "Hmm, something's not quite right on my end. Give me a moment and try again?");
+      }
     } else {
       addMessage("bot", "Hmm, I didn't quite catch that. Mind rephrasing?");
     }

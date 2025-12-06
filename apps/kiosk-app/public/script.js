@@ -3263,6 +3263,7 @@ App.talk = {
       this.callStatePoller = null;
     }
     this.callPanelDeadline = null;
+    this.hideCallOverlay();
   },
   formatSeconds(total) {
     const t = Math.max(0, Math.floor(total));
@@ -3273,7 +3274,6 @@ App.talk = {
   startCallCountdown(number, durationSec = 60) {
     console.log("[Countdown] Starting countdown for", number, "duration:", durationSec);
     
-    // Stop any existing countdown
     if (this.callPanelInterval) {
       clearInterval(this.callPanelInterval);
       this.callPanelInterval = null;
@@ -3282,8 +3282,6 @@ App.talk = {
     const deadline = Date.now() + durationSec * 1000;
     this.callPanelDeadline = deadline;
     this.showCallPanel(number, "Dialing...", durationSec);
-
-    // Start polling device call state
     this.startCallStatePoller();
 
     const updateTimer = () => {
@@ -3291,9 +3289,9 @@ App.talk = {
       const remainingMs = deadline - now;
       const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
       const timer = document.getElementById("call-panel-timer");
-      if (timer) {
-        timer.textContent = this.formatSeconds(remaining);
-      }
+      const overlayTimer = document.getElementById("call-overlay-timer");
+      if (timer) timer.textContent = this.formatSeconds(remaining);
+      if (overlayTimer) overlayTimer.textContent = this.formatSeconds(remaining);
 
       if (remaining <= 0) {
         console.log("[Countdown] Time's up! Triggering hangup...");
@@ -3305,11 +3303,8 @@ App.talk = {
       }
     };
 
-    // Update immediately and then every second
     updateTimer();
     this.callPanelInterval = setInterval(updateTimer, 1000);
-    
-    // FALLBACK: Force hangup at deadline via setTimeout (in case interval gets delayed)
     setTimeout(() => {
       console.log("[Countdown] Fallback timeout fired - forcing hangup");
       if (this.callPanelInterval) {
@@ -3318,7 +3313,6 @@ App.talk = {
       }
       this._performHangup();
     }, durationSec * 1000 + 100);
-
     console.log("[Countdown] Interval started, ID:", this.callPanelInterval);
   },
   async _performHangup() {
@@ -3329,32 +3323,55 @@ App.talk = {
       console.warn("[Hangup] Device hangup error:", e);
     }
     this.updateCallPanelStatus("Call ended (auto)");
+    this.hideCallOverlay();
     setTimeout(() => this.hideCallPanel(), 1500);
+  },
+  showCallOverlay() {
+    const overlay = document.getElementById("call-overlay");
+    if (overlay) {
+      console.log("[CallOverlay] Showing overlay");
+      overlay.style.display = "block";
+    }
+  },
+  hideCallOverlay() {
+    const overlay = document.getElementById("call-overlay");
+    if (overlay) {
+      console.log("[CallOverlay] Hiding overlay");
+      overlay.style.display = "none";
+    }
+  },
+  updateOverlayStatus(statusText) {
+    const heading = document.getElementById("call-overlay-heading");
+    if (heading) {
+      if (statusText === "Connected") {
+        heading.textContent = "Call Connected";
+        heading.style.color = "#27ae60";
+      } else if (statusText === "Ringing...") {
+        heading.textContent = "Ringing...";
+        heading.style.color = "#f39c12";
+      } else if (statusText === "Dialing...") {
+        heading.textContent = "Dialing...";
+        heading.style.color = "#3498db";
+      }
+    }
+  },
+  async hangupDeviceFromOverlay() {
+    console.log("[Hangup] User clicked End Call from overlay");
+    await this._performHangup();
   },
   startCallStatePoller() {
     if (this.callStatePoller) clearInterval(this.callStatePoller);
-    
     this.callStatePoller = setInterval(async () => {
       try {
-        if (!window.electronAPI || typeof window.electronAPI.getDeviceCallState !== "function") {
-          return;
-        }
-        
+        if (!window.electronAPI || typeof window.electronAPI.getDeviceCallState !== "function") return;
         const state = await window.electronAPI.getDeviceCallState();
         console.log("[CallState] Device state:", state);
-        
         if (state && state.callState === 2) {
-          // Connected (in-call)
           this.updateCallPanelStatus("Connected");
+          this.updateOverlayStatus("Connected");
         } else if (state && state.callState === 1) {
-          // Ringing
           this.updateCallPanelStatus("Ringing...");
-        } else if (state && state.callState === 0) {
-          // Idle (call ended)
-          if (this.callStatePoller) {
-            clearInterval(this.callStatePoller);
-            this.callStatePoller = null;
-          }
+          this.updateOverlayStatus("Ringing...");
         }
       } catch (e) {
         console.warn("[CallState] Poll error:", e);
@@ -3477,7 +3494,9 @@ App.talk = {
         if (callResult) {
           callSuccess = true;
           console.log("[Talk] Call success, starting countdown");
-          this.startCallCountdown(outgoingNumber, 60);
+          this.startCallCountdown(outgoingNumber, 90);
+          this.showCallOverlay();
+          this.updateOverlayStatus("Dialing...");
           if (statusElement) {
             statusElement.textContent = "Call initiated - Panel above shows duration";
             statusElement.className = "call-status dialing";
@@ -3522,8 +3541,8 @@ App.talk = {
         }, 3000);
       }
 
-      // Hide call panel after finalize if still visible
-      setTimeout(() => this.hideCallPanel(), 500);
+      // DO NOT hide call panel here - let the call continue
+      // setTimeout(() => this.hideCallPanel(), 500);
     };
     const finalizeTimer = setTimeout(() => finalize(false), 8000);
     submitComplaintRecord(data, "onetimetalk")

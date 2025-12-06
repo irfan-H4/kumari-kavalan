@@ -1128,7 +1128,7 @@ body {
 }
 .form-input {
   width: 100%;
-  padding: 18px 20px;
+  padding: 18px 55px 18px 20px;
   border: 2px solid #e0e6ed;
   border-radius: 14px;
   font-size: 17px;
@@ -1156,25 +1156,27 @@ body {
   resize: vertical;
   font-family: inherit;
   line-height: 1.6;
+  padding: 18px 55px 18px 20px;
 }
 .input-container {
   position: relative;
 }
 .voice-btn {
   position: absolute;
-  right: 15px;
+  right: 12px;
   top: 50%;
-  transform: translateY(-50%);
-  background: var(--surface2);
-  color: var(--text2);
-  border: 2px solid var(--gold-1);
+  margin-top: -18px;
+  /* visual colors only */
+  background: #ffffff;
+  color: #c9a97e;
+  border: 2px solid #c9a97e;
   border-radius: 50%;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 18px var(--shadow);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 .voice-btn::before {
@@ -1189,7 +1191,7 @@ body {
     no-repeat center / contain;
 }
 .voice-btn:hover {
-  border-color: var(--gold-2);
+  border-color: #e0b985;
 }
 .voice-btn.active {
   background: var(--grad-warm);

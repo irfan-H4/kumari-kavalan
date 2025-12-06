@@ -319,6 +319,14 @@ async function sendMessage(context = null) {
     return;
   }
   
+  if (lowerMsg === 'devmm') {
+    addMessage("user", message);
+    messageInput.value = "";
+    playVideo('devmm');
+    addMessage("bot", "Mohamed Mahshoq is a Frontend Developer of this kiosk project. He brings design to Vision!");
+    return;
+  }
+  
   addMessage("user", message);
   messageInput.value = "";
   typingIndicator.style.display = "block";

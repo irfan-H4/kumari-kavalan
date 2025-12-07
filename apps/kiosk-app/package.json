@@ -1,8 +1,8 @@
 {
-  "name": "kumari-kavalan-kiosk-windowed",
+  "name": "kumari-kavalan-kiosk",
   "version": "1.0.0",
-  "description": "Kumari Kavalan Kiosk Application (Windowed Mode)",
-  "main": "main-windowed.js",
+  "description": "Kumari Kavalan Kiosk Application (Production Kiosk Mode)",
+  "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
@@ -29,11 +29,11 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.kumari.kavalan.kiosk.windowed",
-    "productName": "Kumari Kavalan Windowed",
+    "appId": "com.kumari.kavalan.kiosk",
+    "productName": "Kumari Kavalan Kiosk",
     "files": [
       "public/**",
-      "main-windowed.js",
+      "main.js",
       "preload.js",
       "config.js",
       ".env",
@@ -50,7 +50,7 @@
     ],
     "directories": {
       "buildResources": "build",
-      "output": "D:/EXE"
+      "output": "dist"
     },
     "win": {
       "target": [

@@ -330,6 +330,7 @@ function setupIPC() {
       // Basic validation: Indian mobile numbers (10 digits starting 6-9)
       const cleaned = String(phoneNumber || "").replace(/\D/g, "");
       if (!/^[6-9]\d{9}$/.test(cleaned)) {
+        log(`ADB: Invalid phone number format: ${phoneNumber}`);
         return { success: false, error: "Invalid phone number format" };
       }
 
@@ -337,18 +338,28 @@ function setupIPC() {
       const { spawn } = require("child_process");
 
       // Check that a device is connected
+      log("ADB: Checking for connected devices...");
       const devices = await new Promise((resolve) => {
         const p = spawn("adb", ["devices"], { shell: false });
         let out = "";
+        let err = "";
         p.stdout.on("data", (d) => (out += d.toString()));
-        p.stderr.on("data", (d) => (out += d.toString()));
-        p.on("close", () => resolve(out));
+        p.stderr.on("data", (d) => (err += d.toString()));
+        p.on("error", (e) => {
+          log(`ADB: spawn error - ${e.message}`);
+          resolve("");
+        });
+        p.on("close", (code) => {
+          log(`ADB devices output (code ${code}): ${out}`);
+          if (err) log(`ADB devices stderr: ${err}`);
+          resolve(out);
+        });
       });
 
       const hasDevice = /\n[\w-]+\s+device\s*\n/.test(devices);
       if (!hasDevice) {
-        log("ADB: No connected device detected");
-        return { success: false, error: "No Android device connected via ADB" };
+        log(`ADB: No connected device detected. Output: ${devices}`);
+        return { success: false, error: "No Android device connected via ADB. Please connect device and enable USB debugging." };
       }
 
       // Start call intent on the connected device
@@ -362,23 +373,33 @@ function setupIPC() {
         `tel:${cleaned}`,
       ];
 
+      log(`ADB: Executing command: adb ${intentArgs.join(" ")}`);
       const result = await new Promise((resolve) => {
         const p = spawn("adb", intentArgs, { shell: false });
         let out = "";
+        let err = "";
         p.stdout.on("data", (d) => (out += d.toString()));
-        p.stderr.on("data", (d) => (out += d.toString()));
-        p.on("close", (code) => resolve({ code, out }));
+        p.stderr.on("data", (d) => (err += d.toString()));
+        p.on("error", (e) => {
+          log(`ADB: call spawn error - ${e.message}`);
+          resolve({ code: -1, out: "", err: e.message });
+        });
+        p.on("close", (code) => {
+          log(`ADB call result (code ${code}): stdout="${out}", stderr="${err}"`);
+          resolve({ code, out, err });
+        });
       });
 
       if (result.code !== 0) {
-        log(`ADB call failed: ${result.out}`);
-        return { success: false, error: "Failed to initiate call via ADB" };
+        log(`ADB call failed with code ${result.code}: ${result.out || result.err}`);
+        return { success: false, error: `Failed to initiate call via ADB (code ${result.code}): ${result.err || result.out || "Unknown error"}` };
       }
 
-      log(`ADB call initiated: ${cleaned}`);
+      log(`ADB call initiated successfully: ${cleaned}`);
       return { success: true };
     } catch (error) {
       log(`IPC make-device-call error: ${error.message}`);
+      log(`Error stack: ${error.stack}`);
       return { success: false, error: error.message };
     }
   });

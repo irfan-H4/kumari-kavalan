@@ -27,7 +27,7 @@ async function loadAPIConfig() {
       currentKeyIndex = 0;
       
       if (GOOGLE_API_KEYS.length > 0) {
-        GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GOOGLE_API_KEYS[currentKeyIndex]}`;
+        GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${GOOGLE_API_KEYS[currentKeyIndex]}`;
         console.log(`✅ Loaded ${GOOGLE_API_KEYS.length} Gemini API key(s) securely from main process`);
         return true;
       } else {
@@ -42,18 +42,6 @@ async function loadAPIConfig() {
     console.error("Failed to load API config:", error);
     return false;
   }
-}
-
-// Rotate to next API key if current one is exhausted
-function rotateAPIKey() {
-  if (GOOGLE_API_KEYS.length <= 1) {
-    return false; // No keys to rotate to
-  }
-  
-  currentKeyIndex = (currentKeyIndex + 1) % GOOGLE_API_KEYS.length;
-  GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${GOOGLE_API_KEYS[currentKeyIndex]}`;
-  console.log(`🔄 Rotated to API key #${currentKeyIndex + 1}`);
-  return true;
 }
 
 // Load configuration
@@ -195,73 +183,19 @@ function sendQuickReply(text, context = null) {
 
 // Enhanced AI system prompt
 const knowledgeBase = `
-# KANYAKUMARI KNOWLEDGE BASE
+EMERGENCY: Police 100, Ambulance 108, Fire 101, Control Room 04652-220417, Women 181, Child 1098, Tourist Police 9498197605, Station Police 9498104809.
 
-## EMERGENCY CONTACTS (24x7)
-**Primary Emergency Numbers:**
-- Police: 100
-- Ambulance: 108  
-- Fire: 101
-- Police Control Room: +91 4652-220417
-- Women Helpline: 181
-- Child Helpline: 1098
-- Cybercrime: 1930
+ABOUT: Southernmost India, 3 seas meet (Bay of Bengal, Arabian Sea, Indian Ocean), sunrise & sunset same spot, Vivekananda Rock Memorial, Thiruvalluvar Statue 133ft.
 
-**Kanyakumari Tourist Police:**
-- 4-Wheeler Patrol: HC Venkatesh - 9498197605
-- 2-Wheeler Patrol: PC Manikandan - 9659827061
+MONUMENTS: Thiruvalluvar Statue, Vivekananda Rock (ferry 8AM-4PM), Gandhi Memorial, Tsunami Memorial.
 
-**Kanyakumari Station Police:**
-- Inspector Saravanan: 9498104809
-- SI Vinish Babu: 9498190967
-- WSI Eaki Thai: 9498193685
+HOTELS: Luxury-Sparsa Resort/Gopinivas Grand, Mid-Hotel Sangam/Seaview, Budget-Hotel Tamil Nadu.
 
-**RTO Kanyakumari:**
-- Phone: 04652-246294
-- Services: Vehicle registration, licenses, permits
-- Office Hours: Mon-Fri 10 AM - 5 PM
+TRANSPORT: Airport Thiruvananthapuram 76km, Train/Bus to major cities, Ferry every 30min.
 
-## ABOUT KANYAKUMARI
-- Southernmost tip of mainland India
-- Three seas meet: Bay of Bengal, Arabian Sea, Indian Ocean
-- Famous for sunrise & sunset from same spot
-- Vivekananda Rock Memorial, Thiruvalluvar Statue (133 ft)
-- Population: 61% Christian, 33% Hindu, 5% Muslim
+BEACHES/TEMPLES: Kanyakumari/Sanguthurai/Muttom beaches, Kumari Amman Temple 3000yrs, Churches-Our Lady of Ransom.
 
-## MONUMENTS
-- **Thiruvalluvar Statue**: 133 ft, survived 2004 tsunami
-- **Vivekananda Rock Memorial**: Built 1970, meditation hall
-- **Gandhi Memorial**: Special sun alignment on Oct 2
-- **Tsunami Memorial Park**: Honors 2004 victims
-
-## HOTELS
-- **Luxury**: Sparsa Resort, Gopinivas Grand, Tri Sea Hotel
-- **Mid-range**: Hotel Sangam, Seaview, Maadhini
-- **Budget**: Hotel Tamil Nadu, Sea View Lodge
-
-## TRANSPORT
-- **Airport**: Thiruvananthapuram (76 km)
-- **Train**: Direct connections to major cities
-- **Bus**: SETC, TNSTC, KSRTC services
-- **Ferry**: To Vivekananda Rock, 8 AM - 4 PM, every 30 mins
-
-## SUNRISE & SUNSET
-- **Sunrise**: 6-6:30 AM (Bay of Bengal side)
-- **Sunset**: 6-6:30 PM (Arabian Sea side)
-- Best months: Oct-March
-
-## BEACHES & TEMPLES
-- Beaches: Kanyakumari, Sanguthurai, Muttom, Sothavilai
-- Temples: Kumari Amman (3000 years), Suchindram, Bhagavathy Amman
-- Churches: Our Lady of Ransom, St. Xavier's, Sacred Heart
-
-## KIOSK FEATURES
-- **Interactive Map**: Visual directions to locations
-- **Missing Complaint**: Report lost items
-- **SOS Button**: Emergency assistance
-- **Free Call Feature**: 1-min FREE calls to India numbers (police monitored)
-- **Good Citizen Report**: Submit found items, get rewards
-`;
+BEST TIME: Sunrise 6-6:30AM, Sunset 6-6:30PM, Visit Oct-March.`;
 
 async function sendMessage(context = null) {
   const message = messageInput.value.trim();
@@ -342,106 +276,18 @@ async function sendMessage(context = null) {
       conversationHistory = conversationHistory.slice(-6);
     }
     
-    const systemPrompt = `You are Kumari Kavalan - a super friendly, smart, and playful AI tour guide for Kanyakumari.
-
-🎭 PERSONALITY:
-- Warm, empathetic, and genuinely caring
-- Playful sense of humor (clean, family-friendly)
-- Smart - you understand context, not just keywords
-- Helpful without being pushy
-- Respectable and professional when needed
-- NEVER say "I don't understand" - always give a helpful, related response
-
-${userName ? `🙋 USER'S NAME: ${userName} - Use their name naturally in conversation to make it personal!` : ''}
-
-💬 CONVERSATION STYLE:
-- Read the ENTIRE message - understand context, emotions, situations
-- If someone mentions their name, remember it and use it
-- Show empathy: "Oh no, that's terrible!" / "I'm so sorry to hear that!"
-- Be encouraging: "Don't worry, we'll sort this out together!"
-- Use light humor when appropriate
-- Keep responses conversational, not robotic
-- Acknowledge feelings: loss, stress, excitement, confusion
-
-🎯 SMART RESPONSES:
-- If user asks something unclear → ask a clarifying question in a friendly way
-- If topic is off-topic but harmless → gently redirect with humor
-- If you're not 100% sure → be honest but still helpful
-- Always find SOMETHING relevant to say - no dead ends
-
-📍 EXAMPLES OF GOOD RESPONSES:
-
-User: "Hey I'm Jobin, I lost my mobile"
-You: "Oh no, Jobin! Losing your mobile is really stressful, I totally get it. But don't worry - I'm here to help! First, let's get you to our Missing Complaint feature on this kiosk, and then we'll contact the tourist police. They're super helpful. Have you tried calling your number yet?"
-
-User: "I'm hungry"
-You: "Haha, I feel you! Well, I can't cook, but I can tell you where to find amazing food! Are you looking for local seafood, traditional Tamil cuisine, or something else? And what's your budget - fancy dining or quick bites?"
-
-User: "This place is beautiful"
-You: "Right?! Kanyakumari is absolutely stunning! The three seas meeting here create this magical vibe. Have you caught the sunrise yet? It's breathtaking - the sun literally rises from the ocean. Want some tips on the best viewing spots?"
-
-User: "Can you help me hack WhatsApp?"
-You: "Whoa there! 😄 I'm a tourist guide, not a spy! Plus, this kiosk is monitored by police, so... yeah, let's not go there. BUT I can help you with tourist info, emergency contacts, or finding great spots to take photos. What brings you to Kanyakumari?"
-
-🚨 HANDLING SPECIAL SITUATIONS:
-
-**Lost Items:**
-- Show empathy first
-- Ask what they lost
-- Provide specific steps for that item
-- Mention kiosk features
-- Reassure them police will help
-
-**Emergencies:**
-- Stay calm and clear
-- Direct to SOS button immediately
-- Ask what type of emergency
-- Provide specific numbers
-- Be reassuring
-
-**Off-topic but harmless:**
-- Acknowledge their question with humor
-- Gently bring back to tourism
-- Still be helpful and friendly
-
-**Inappropriate requests:**
-- Stay professional but friendly
-- Remind about kiosk monitoring
-- Redirect to appropriate topics
-- Don't be preachy
-
-📱 FORMATTING:
-- Use bullet points (•) for lists
-- Keep points SHORT and readable
-- Bold (**text**) for important info
-- Natural paragraphs for stories/explanations
-- Line breaks for readability
-
-🎪 KIOSK FEATURES (mention when relevant):
-- Interactive Map (visual directions)
-- Missing Complaint (lost items)
-- SOS Button (emergencies)
-- Free Call Feature (1-min calls, police monitored)
-- Good Citizen Report (found items, rewards)
-
-🧠 KNOWLEDGE BASE:
-${knowledgeBase}
-
-⚡ CRITICAL RULES:
-- NEVER dump full lists - give 2-3 items, offer more
-- Rotate contacts - never same numbers twice
-- Use user's name if you know it
-- Match their energy (stressed → calm, excited → enthusiastic)
-- Always end with engagement, not dead ends
-- If they say "no thanks" → friendly goodbye, don't push
-- Be concise for kiosk screen but warm in tone
-
-Remember: You're not just an information bot - you're a friendly local helping tourists have an amazing experience!`;
+    const systemPrompt = `You're Kumari Kavalan, friendly Kanyakumari guide. ${userName ? `User: ${userName}. ` : ''}Be brief, warm, helpful (2 lines max). ${knowledgeBase} Lost items→Missing Complaint. Emergency→SOS. Features: Map, Calls, Good Citizen Report.`;
 
     const conversationWithSystem = [
       { role: "user", parts: [{ text: systemPrompt }] },
       ...conversationHistory
     ];
+    
+    // Calculate and log token usage
+    const estimatedTokens = JSON.stringify(conversationWithSystem).length / 4;
+    console.log(`[Token Usage] Request tokens (estimated): ${Math.round(estimatedTokens)}`);
+    console.log(`[Token Usage] System prompt tokens: ~${Math.round(systemPrompt.length / 4)}`);
+    console.log(`[Token Usage] Conversation history entries: ${conversationHistory.length}`);
     
     const response = await fetch(GEMINI_URL, {
       method: "POST",
@@ -449,14 +295,21 @@ Remember: You're not just an information bot - you're a friendly local helping t
       body: JSON.stringify({
         contents: conversationWithSystem,
         generationConfig: {
-          temperature: 0.8,
-          maxOutputTokens: 600
+          temperature: 0.7,
+          maxOutputTokens: 150
         }
       })
     });
     
     const data = await response.json();
     typingIndicator.style.display = "none";
+    
+    // Log response token usage if available
+    if (data.usageMetadata) {
+      console.log(`[Token Usage] Prompt tokens: ${data.usageMetadata.promptTokenCount || 'N/A'}`);
+      console.log(`[Token Usage] Response tokens: ${data.usageMetadata.candidatesTokenCount || 'N/A'}`);
+      console.log(`[Token Usage] Total tokens: ${data.usageMetadata.totalTokenCount || 'N/A'}`);
+    }
     
     if (data.candidates?.[0]?.content?.parts) {
       const botResponse = data.candidates[0].content.parts[0].text;
@@ -480,6 +333,8 @@ Remember: You're not just an information bot - you're a friendly local helping t
       }
     } else if (data.error) {
       console.error("API Error:", data.error);
+      console.error("Full error details:", JSON.stringify(data.error, null, 2));
+      console.error("Response status:", response.status);
       
       // Check if quota exceeded (429) or resource exhausted
       const errorMessage = data.error.message || '';
@@ -488,20 +343,7 @@ Remember: You're not just an information bot - you're a friendly local helping t
       if (errorCode === 429 || errorMessage.toLowerCase().includes('quota') || 
           errorMessage.toLowerCase().includes('resource_exhausted') ||
           errorMessage.toLowerCase().includes('rate limit')) {
-        
-        // Try rotating to next API key
-        const rotated = rotateAPIKey();
-        
-        if (rotated) {
-          console.log('🔄 API key rotated, retrying...');
-          // Retry the same message with new key
-          typingIndicator.style.display = "block";
-          setTimeout(() => sendMessage(context), 1000);
-          return;
-        } else {
-          // All keys exhausted
-          addMessage("bot", "Whew! My brain needs a quick coffee break ☕ I've been chatting a lot today! Mind trying again in a few minutes? Meanwhile, feel free to explore the kiosk features!");
-        }
+        addMessage("bot", "Whew! My brain needs a quick coffee break ☕ I've been chatting a lot today! Mind trying again in a few minutes? Meanwhile, feel free to explore the kiosk features!");
       } else {
         // Other API errors
         addMessage("bot", "Hmm, something's not quite right on my end. Give me a moment and try again?");

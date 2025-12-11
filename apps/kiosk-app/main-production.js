@@ -35,6 +35,9 @@ try {
 // Load secure configuration
 const { getFirebaseConfig, getKioskConfig, getAgoraConfig, getGeminiConfig, getReverieConfig } = require("./config");
 
+// Load taskbar hider module
+const taskbarHider = require('./taskbar-hider');
+
 let mainWindow;
 let powerSaveId = null;
 
@@ -147,11 +150,20 @@ function createWindow() {
     }
   );
 
-  mainWindow.once("ready-to-show", () => {
+  mainWindow.once("ready-to-show", async () => {
     mainWindow.show();
     mainWindow.focus();
     log(`Production Kiosk Mode started - ${width}x${height} fullscreen`);
     log("🔒 All keyboard shortcuts disabled, kiosk mode fully locked");
+    
+    // Hide Windows taskbar programmatically (like fullscreen games)
+    log("🔒 Hiding Windows taskbar...");
+    const result = await taskbarHider.hideTaskbar();
+    if (result.success) {
+      log("✅ Taskbar hidden successfully - touch swipe up disabled");
+    } else {
+      log(`⚠️ Failed to hide taskbar: ${result.error}`);
+    }
   });
 
   mainWindow.on("unresponsive", () => {
@@ -164,46 +176,46 @@ function createWindow() {
   mainWindow.on("responsive", () => log("✅ Renderer responsive again"));
 
   // 🔒 BLOCK ALL KEYBOARD SHORTCUTS IN PRODUCTION
-  mainWindow.webContents.on("before-input-event", (event, input) => {
-    // Block dangerous key combinations
-    const blockedKeys = [
-      "F4", "F5", "F11", "F12", // Function keys
-      "Escape", "Tab", "Meta", // System keys
-    ];
+  // mainWindow.webContents.on("before-input-event", (event, input) => {
+  //   // Block dangerous key combinations
+  //   const blockedKeys = [
+  //     "F4", "F5", "F11", "F12", // Function keys
+  //     "Escape", "Tab", "Meta", // System keys
+  //   ];
 
-    const blockedCombos = [
-      { key: "w", modifiers: ["Control"] }, // Ctrl+W (close tab)
-      { key: "q", modifiers: ["Control"] }, // Ctrl+Q (quit)
-      { key: "r", modifiers: ["Control"] }, // Ctrl+R (reload)
-      { key: "F4", modifiers: ["Alt"] }, // Alt+F4 (close window)
-      { key: "Tab", modifiers: ["Alt"] }, // Alt+Tab (switch apps)
-      { key: "Escape", modifiers: ["Alt"] }, // Alt+Escape
-      { key: "d", modifiers: ["Meta"] }, // Win+D (show desktop)
-      { key: "l", modifiers: ["Meta"] }, // Win+L (lock)
-      { key: "i", modifiers: ["Control", "Shift"] }, // Ctrl+Shift+I (devtools)
-      { key: "j", modifiers: ["Control", "Shift"] }, // Ctrl+Shift+J (console)
-      { key: "c", modifiers: ["Control", "Shift"] }, // Ctrl+Shift+C (inspect)
-    ];
+  //   const blockedCombos = [
+  //     { key: "w", modifiers: ["Control"] }, // Ctrl+W (close tab)
+  //     { key: "q", modifiers: ["Control"] }, // Ctrl+Q (quit)
+  //     { key: "r", modifiers: ["Control"] }, // Ctrl+R (reload)
+  //     { key: "F4", modifiers: ["Alt"] }, // Alt+F4 (close window)
+  //     { key: "Tab", modifiers: ["Alt"] }, // Alt+Tab (switch apps)
+  //     { key: "Escape", modifiers: ["Alt"] }, // Alt+Escape
+  //     { key: "d", modifiers: ["Meta"] }, // Win+D (show desktop)
+  //     { key: "l", modifiers: ["Meta"] }, // Win+L (lock)
+  //     { key: "i", modifiers: ["Control", "Shift"] }, // Ctrl+Shift+I (devtools)
+  //     { key: "j", modifiers: ["Control", "Shift"] }, // Ctrl+Shift+J (console)
+  //     { key: "c", modifiers: ["Control", "Shift"] }, // Ctrl+Shift+C (inspect)
+  //   ];
 
-    // Block single dangerous keys
-    if (blockedKeys.includes(input.key)) {
-      event.preventDefault();
-      log(`🔒 Blocked key: ${input.key}`);
-      return;
-    }
+  //   // Block single dangerous keys
+  //   if (blockedKeys.includes(input.key)) {
+  //     event.preventDefault();
+  //     log(`🔒 Blocked key: ${input.key}`);
+  //     return;
+  //   }
 
-    // Block dangerous key combinations
-    for (const combo of blockedCombos) {
-      const hasAllModifiers = combo.modifiers.every((mod) =>
-        input[mod.toLowerCase()]
-      );
-      if (input.key === combo.key && hasAllModifiers) {
-        event.preventDefault();
-        log(`🔒 Blocked combo: ${combo.modifiers.join("+")}+${combo.key}`);
-        return;
-      }
-    }
-  });
+  //   // Block dangerous key combinations
+  //   for (const combo of blockedCombos) {
+  //     const hasAllModifiers = combo.modifiers.every((mod) =>
+  //       input[mod.toLowerCase()]
+  //     );
+  //     if (input.key === combo.key && hasAllModifiers) {
+  //       event.preventDefault();
+  //       log(`🔒 Blocked combo: ${combo.modifiers.join("+")}+${combo.key}`);
+  //       return;
+  //     }
+  //   }
+  // });
 
   const indexPath = path.join(__dirname, "public", "index.html");
   mainWindow.loadFile(indexPath).catch((err) => {
@@ -536,8 +548,19 @@ app.on("window-all-closed", function () {
   if (process.platform !== "darwin") app.quit();
 });
 
-// Clean up global shortcuts on quit
-app.on("will-quit", () => {
+// Clean up global shortcuts on quit and restore taskbar
+app.on("will-quit", async () => {
   globalShortcut.unregisterAll();
   log("✅ All global shortcuts unregistered");
+  
+  // Restore Windows taskbar on exit
+  if (taskbarHider.isHidden()) {
+    log("🔓 Restoring Windows taskbar...");
+    const result = await taskbarHider.showTaskbar();
+    if (result.success) {
+      log("✅ Taskbar restored successfully");
+    } else {
+      log(`⚠️ Failed to restore taskbar: ${result.error}`);
+    }
+  }
 });

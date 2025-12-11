@@ -39,6 +39,9 @@ autoUpdater.autoInstallOnAppQuit = true;
 // Load secure configuration
 const { getFirebaseConfig, getKioskConfig, getAgoraConfig, getGeminiConfig, getReverieConfig } = require("./config");
 
+// Load taskbar hider module
+const taskbarHider = require('./taskbar-hider');
+
 let mainWindow;
 let powerSaveId = null;
 
@@ -103,28 +106,35 @@ if (!gotLock) {
 }
 
 function createWindow() {
+  // Get primary display dimensions
+  const { screen } = require("electron");
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const { width, height } = primaryDisplay.bounds;
+
   mainWindow = new BrowserWindow({
-    width: 1024,
-    height: 768,
+    width: width,
+    height: height,
     backgroundColor: "#ffffff",
-    show: true,
-    kiosk: false, // ✅ WINDOWED MODE: No kiosk mode
-    fullscreen: false, // ✅ WINDOWED MODE: No fullscreen
-    frame: true, // ✅ WINDOWED MODE: Show window frame
-    autoHideMenuBar: false,
-    alwaysOnTop: false, // ✅ WINDOWED MODE: Not always on top
-    closable: true, // ✅ WINDOWED MODE: Allow closing (Alt+F4)
-    minimizable: true, // ✅ WINDOWED MODE: Allow minimizing
-    maximizable: true, // ✅ WINDOWED MODE: Allow maximizing
-    resizable: true, // ✅ WINDOWED MODE: Allow resizing
-    skipTaskbar: false, // ✅ WINDOWED MODE: Show in taskbar
+    show: false, // Don't show until ready
+    kiosk: true, // 🔒 FULL KIOSK MODE ENABLED
+    fullscreen: true, // 🔒 FULLSCREEN ENABLED
+    frame: false, // 🔒 NO WINDOW FRAME (no title bar, no borders)
+    autoHideMenuBar: true,
+    alwaysOnTop: true, // 🔒 ALWAYS ON TOP
+    closable: false, // 🔒 PREVENT CLOSING
+    minimizable: false, // 🔒 PREVENT MINIMIZING
+    maximizable: false, // 🔒 PREVENT MAXIMIZING
+    resizable: false, // 🔒 PREVENT RESIZING
+    skipTaskbar: true, // 🔒 HIDE FROM TASKBAR
+    hasShadow: false,
+    movable: false, // 🔒 PREVENT MOVING
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: false, // Keep false for now (Agora SDK compatibility)
+      sandbox: false, // Keep false for Agora SDK compatibility
       webSecurity: true,
-      devTools: true, // ✅ WINDOWED MODE: Enable DevTools
+      devTools: false, // 🔒 DISABLE DEVTOOLS IN PRODUCTION
       spellcheck: false,
       enableRemoteModule: false,
       allowRunningInsecureContent: false,
@@ -160,11 +170,8 @@ function createWindow() {
     return { action: "deny" };
   });
 
-  // ✅ WINDOWED MODE: Keep menu bar for development
-  // mainWindow.removeMenu(); // Commented out for windowed mode
-
-  // ✅ WINDOWED MODE: No keyboard shortcut blocking - Allow Alt+F4, F11, F5, etc.
-  // All shortcuts work normally in windowed mode
+  // 🔒 REMOVE MENU BAR COMPLETELY
+  mainWindow.removeMenu();
 
   // Enable console logging from renderer process
   mainWindow.webContents.on(
@@ -181,12 +188,21 @@ function createWindow() {
   );
 
   // Open DevTools automatically in windowed mode
-  mainWindow.webContents.openDevTools();
+  // mainWindow.webContents.openDevTools();
 
-  mainWindow.once("ready-to-show", () => {
+  mainWindow.once("ready-to-show", async () => {
     mainWindow.show();
-    log("Windowed mode started - 1024x768 resolution");
-    log("Alt+F4 enabled, all keyboard shortcuts work");
+    mainWindow.focus();
+    log(`Production Kiosk Mode started - ${width}x${height} fullscreen`);
+    
+    // Hide Windows taskbar programmatically (like fullscreen games)
+    log("🔒 Hiding Windows taskbar...");
+    const result = await taskbarHider.hideTaskbar();
+    if (result.success) {
+      log("✅ Taskbar hidden successfully - touch swipe up disabled");
+    } else {
+      log(`⚠️ Failed to hide taskbar: ${result.error}`);
+    }
   });
 
   mainWindow.on("unresponsive", () => log("Renderer became unresponsive"));
@@ -475,4 +491,18 @@ app.on("window-all-closed", function () {
     } catch (_) {}
   }
   if (process.platform !== "darwin") app.quit();
+});
+
+// Clean up global shortcuts on quit and restore taskbar
+app.on("will-quit", async () => {
+  // Restore Windows taskbar on exit
+  if (taskbarHider.isHidden()) {
+    log("🔓 Restoring Windows taskbar...");
+    const result = await taskbarHider.showTaskbar();
+    if (result.success) {
+      log("✅ Taskbar restored successfully");
+    } else {
+      log(`⚠️ Failed to restore taskbar: ${result.error}`);
+    }
+  }
 });

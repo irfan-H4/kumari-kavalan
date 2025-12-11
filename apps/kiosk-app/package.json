@@ -2,7 +2,7 @@
   "name": "kumari-kavalan-kiosk",
   "version": "1.0.0",
   "description": "Kumari Kavalan Kiosk Application (Production Kiosk Mode)",
-  "main": "main.js",
+  "main": "main-production.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
@@ -34,8 +34,10 @@
     "files": [
       "public/**",
       "main.js",
+      "main-production.js",
       "preload.js",
       "config.js",
+      "taskbar-hider.js",
       ".env",
       "src/**",
       "server.py",
@@ -50,7 +52,7 @@
     ],
     "directories": {
       "buildResources": "build",
-      "output": "dist"
+      "output": "I:/final-build"
     },
     "win": {
       "target": [
